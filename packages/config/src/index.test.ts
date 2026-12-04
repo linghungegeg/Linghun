@@ -382,6 +382,27 @@ describe("config directories", () => {
     });
   });
 
+  it("registers Requesty as a first-class OpenAI-compatible provider and resolves its default model", () => {
+    const requesty = defaultConfig.providers.requesty;
+
+    expect(requesty?.type).toBe("openai-compatible");
+    expect(requesty?.baseUrl).toBe("https://router.requesty.ai/v1");
+    expect(requesty?.model).toBe("openai/gpt-5.4-mini");
+    expect(requesty?.endpointProfile).toBe("chat_completions");
+
+    expect(resolveModelSelection("openai/gpt-5.4-mini", defaultConfig.providers)).toMatchObject({
+      model: "openai/gpt-5.4-mini",
+      provider: "requesty",
+      legacyAlias: false,
+    });
+    expect(
+      resolveModelSelection("requesty:openai/gpt-5.4-mini", defaultConfig.providers),
+    ).toMatchObject({
+      model: "openai/gpt-5.4-mini",
+      provider: "requesty",
+    });
+  });
+
   it("requires provider qualification when model names collide", () => {
     const providers = {
       ...defaultConfig.providers,
