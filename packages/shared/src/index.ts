@@ -90,6 +90,18 @@ export function isUberLlmApiModel(model: string): model is UberLlmApiModel {
   return (UBERLLM_API_MODELS as readonly string[]).includes(model);
 }
 
+// Requesty is a routing layer with one key in front of first party providers (OpenAI,
+// Anthropic, Google and others). Model ids use the vendor/model form. The EU endpoint is
+// https://router.eu.requesty.ai/v1 and can be set through LINGHUN_REQUESTY_BASE_URL.
+export const DEFAULT_REQUESTY_BASE_URL = "https://router.requesty.ai/v1";
+
+export const REQUESTY_API_MODELS = ["openai/gpt-5.4-mini", "anthropic/claude-sonnet-5-5"] as const;
+export type RequestyApiModel = (typeof REQUESTY_API_MODELS)[number];
+
+export function isRequestyApiModel(model: string): model is RequestyApiModel {
+  return (REQUESTY_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";

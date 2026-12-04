@@ -5,6 +5,7 @@ import {
   DEFAULT_MINIMAX_CN_ANTHROPIC_BASE_URL,
   DEFAULT_MINIMAX_CN_BASE_URL,
   DEFAULT_MINIMAX_IMAGE_MODEL,
+  DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
   LINGHUN_CLI_NAME,
   LINGHUN_NAME,
@@ -13,12 +14,14 @@ import {
   MINIMAX_IMAGE_ENDPOINTS,
   MINIMAX_IMAGE_MODELS,
   MINIMAX_IMAGE_URL_TTL_HOURS,
+  REQUESTY_API_MODELS,
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   canonicalPathKeyForCompare,
   isMiniMaxApiModel,
   isMiniMaxImageModel,
   isPathInside,
+  isRequestyApiModel,
   isUberLlmApiModel,
   normalizePathSeparators,
   pathsReferToSameLocation,
@@ -96,6 +99,19 @@ describe("MartLLM provider constants", () => {
     expect(isUberLlmApiModel("deepseek/deepseek-v4.1-flash")).toBe(true);
     expect(isUberLlmApiModel("deepseek/deepseek-v4-pro")).toBe(true);
     expect(isUberLlmApiModel("deepseek-chat")).toBe(false);
+  });
+});
+
+describe("Requesty provider constants", () => {
+  it("exposes the OpenAI-compatible Requesty base URL", () => {
+    expect(DEFAULT_REQUESTY_BASE_URL).toBe("https://router.requesty.ai/v1");
+  });
+
+  it("lists the default Requesty models and recognizes them", () => {
+    expect(REQUESTY_API_MODELS).toEqual(["openai/gpt-5.4-mini", "anthropic/claude-sonnet-5-5"]);
+    expect(isRequestyApiModel("openai/gpt-5.4-mini")).toBe(true);
+    expect(isRequestyApiModel("anthropic/claude-sonnet-5-5")).toBe(true);
+    expect(isRequestyApiModel("deepseek-chat")).toBe(false);
   });
 });
 
