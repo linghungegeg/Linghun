@@ -23,6 +23,7 @@ import {
   resolveAnthropicContextEditingDiagnostic,
   resolveEffectiveEndpointProfile,
   resolveProviderBaseUrlDiagnostic,
+  requestyModels,
   resolveProviderRuntimeContract,
   uberllmModels,
 } from "./index.js";
@@ -267,6 +268,34 @@ describe("MartLLM model capabilities", () => {
     expect(findKnownModel("deepseek/deepseek-v4.1-flash")?.providerId).toBe("uberllm");
     expect(findKnownModel("deepseek/deepseek-v4-pro")?.displayName).toBe("DeepSeek V4 Pro (MartLLM)");
     expect(findKnownModel("deepseek-chat")?.providerId).toBe("deepseek");
+  });
+});
+
+describe("Requesty model capabilities", () => {
+  it("records Requesty model context, modality, and thinking metadata", () => {
+    const mini = requestyModels[0];
+    const sonnet = requestyModels.find((model) => model.id === "anthropic/claude-sonnet-5-5");
+
+    expect(requestyModels.map((model) => model.id)).toEqual([
+      "openai/gpt-5.4-mini",
+      "anthropic/claude-sonnet-5-5",
+    ]);
+    expect(mini).toMatchObject({
+      providerId: "requesty",
+      contextWindow: 400_000,
+      maxOutputTokens: 128_000,
+      supportsVision: true,
+      supportsThinking: true,
+    });
+    expect(mini.inputPricePerMTok).toBeUndefined();
+    expect(sonnet?.contextWindow).toBe(1_000_000);
+    expect(sonnet?.supportsTools).toBe(true);
+  });
+
+  it("resolves Requesty models through the shared known-model lookup", () => {
+    expect(findKnownModel("openai/gpt-5.4-mini")?.providerId).toBe("requesty");
+    expect(findKnownModel("anthropic/claude-sonnet-5-5")?.displayName).toBe("Claude Sonnet 5.5 (Requesty)");
+    expect(findKnownModel("deepseek/deepseek-v4-pro")?.providerId).toBe("uberllm");
   });
 });
 
