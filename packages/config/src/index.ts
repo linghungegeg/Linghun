@@ -9,10 +9,12 @@ import {
   DEEPSEEK_API_MODELS,
   DEFAULT_DEEPSEEK_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
+  DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
   type Language,
   MINIMAX_API_MODELS,
   type PermissionMode,
+  REQUESTY_API_MODELS,
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   formatDiagnosticError,
@@ -516,6 +518,9 @@ const providerEnvKeys = new Set([
   "LINGHUN_UBERLLM_BASE_URL",
   "LINGHUN_UBERLLM_API_KEY",
   "LINGHUN_UBERLLM_MODEL",
+  "LINGHUN_REQUESTY_BASE_URL",
+  "LINGHUN_REQUESTY_API_KEY",
+  "LINGHUN_REQUESTY_MODEL",
   "LINGHUN_GEMINI_BASE_URL",
   "LINGHUN_GEMINI_API_KEY",
   "LINGHUN_GEMINI_MODEL",
@@ -561,6 +566,12 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_UBERLLM_BASE_URL=https://api.martllm.com/v1
 # LINGHUN_UBERLLM_API_KEY=
 # LINGHUN_UBERLLM_MODEL=deepseek/deepseek-v4.1-flash
+
+# Optional Requesty provider (one key routed to OpenAI, Anthropic, Google and more).
+# EU endpoint: https://router.eu.requesty.ai/v1. Keys: https://app.requesty.ai/api-keys
+# LINGHUN_REQUESTY_BASE_URL=https://router.requesty.ai/v1
+# LINGHUN_REQUESTY_API_KEY=
+# LINGHUN_REQUESTY_MODEL=openai/gpt-5.4-mini
 
 # Optional Gemini native provider (chat-completions SSE + native web search).
 # LINGHUN_GEMINI_BASE_URL=https://api.example.com/v1
@@ -689,6 +700,14 @@ export const defaultConfig: LinghunConfig = {
       baseUrl: process.env.LINGHUN_UBERLLM_BASE_URL ?? DEFAULT_UBERLLM_BASE_URL,
       apiKey: process.env.LINGHUN_UBERLLM_API_KEY,
       model: process.env.LINGHUN_UBERLLM_MODEL ?? UBERLLM_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    },
+    requesty: {
+      type: "openai-compatible",
+      baseUrl: process.env.LINGHUN_REQUESTY_BASE_URL ?? DEFAULT_REQUESTY_BASE_URL,
+      apiKey: process.env.LINGHUN_REQUESTY_API_KEY,
+      model: process.env.LINGHUN_REQUESTY_MODEL ?? REQUESTY_API_MODELS[0],
       endpointProfile: "chat_completions",
       compatibilityProfile: "strict_openai_compatible",
     },

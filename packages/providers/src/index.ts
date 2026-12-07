@@ -602,13 +602,41 @@ export const uberllmModels: ModelInfo[] = [
   },
 ];
 
+// Requesty prices follow the live https://www.requesty.ai/models list, so they are
+// not pinned here either.
+export const requestyModels: ModelInfo[] = [
+  {
+    id: "openai/gpt-5.4-mini",
+    displayName: "GPT-5.4 Mini (Requesty)",
+    providerId: "requesty",
+    contextWindow: 400_000,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "anthropic/claude-sonnet-5-5",
+    displayName: "Claude Sonnet 5.5 (Requesty)",
+    providerId: "requesty",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 export function findKnownModel(modelId: string): ModelInfo | undefined {
   const normalized = normalizeDeepSeekModelName(modelId);
   return (
     deepSeekModels.find((model) => model.id === normalized) ??
     minimaxModels.find((model) => model.id === normalized) ??
     legacyMiniMaxModels.find((model) => model.id === normalized) ??
-    uberllmModels.find((model) => model.id === normalized)
+    uberllmModels.find((model) => model.id === normalized) ??
+    requestyModels.find((model) => model.id === normalized)
   );
 }
 
