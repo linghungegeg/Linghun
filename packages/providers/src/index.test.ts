@@ -12,6 +12,7 @@ import {
   type ModelRequest,
   OpenAiCompatibleProvider,
   type Provider,
+  atlascloudModels,
   deepSeekModels,
   findKnownModel,
   joinBaseUrlAndEndpoint,
@@ -295,6 +296,31 @@ describe("Requesty model capabilities", () => {
   it("resolves Requesty models through the shared known-model lookup", () => {
     expect(findKnownModel("openai/gpt-5.4-mini")?.providerId).toBe("requesty");
     expect(findKnownModel("anthropic/claude-sonnet-5-5")?.displayName).toBe("Claude Sonnet 5.5 (Requesty)");
+    expect(findKnownModel("deepseek/deepseek-v4-pro")?.providerId).toBe("uberllm");
+  });
+});
+
+describe("Atlas Cloud model capabilities", () => {
+  it("records Atlas Cloud model context and thinking metadata", () => {
+    const flash = atlascloudModels[0];
+
+    expect(atlascloudModels.map((model) => model.id)).toEqual([
+      "zai-org/glm-5.2",
+      "deepseek-ai/deepseek-v4-pro",
+    ]);
+    expect(flash).toMatchObject({
+      providerId: "atlascloud",
+      contextWindow: 1_048_576,
+      maxOutputTokens: 131_072,
+      supportsTools: true,
+      supportsThinking: true,
+    });
+    expect(flash.inputPricePerMTok).toBeUndefined();
+  });
+
+  it("resolves Atlas Cloud models through the shared known-model lookup", () => {
+    expect(findKnownModel("zai-org/glm-5.2")?.providerId).toBe("atlascloud");
+    expect(findKnownModel("deepseek-ai/deepseek-v4-pro")?.displayName).toBe("DeepSeek V4 Pro (Atlas Cloud)");
     expect(findKnownModel("deepseek/deepseek-v4-pro")?.providerId).toBe("uberllm");
   });
 });

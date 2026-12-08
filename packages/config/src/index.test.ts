@@ -403,6 +403,27 @@ describe("config directories", () => {
     });
   });
 
+  it("registers Atlas Cloud as a first-class OpenAI-compatible provider and resolves its default model", () => {
+    const atlascloud = defaultConfig.providers.atlascloud;
+
+    expect(atlascloud?.type).toBe("openai-compatible");
+    expect(atlascloud?.baseUrl).toBe("https://api.atlascloud.ai/v1");
+    expect(atlascloud?.model).toBe("zai-org/glm-5.2");
+    expect(atlascloud?.endpointProfile).toBe("chat_completions");
+
+    expect(resolveModelSelection("zai-org/glm-5.2", defaultConfig.providers)).toMatchObject({
+      model: "zai-org/glm-5.2",
+      provider: "atlascloud",
+      legacyAlias: false,
+    });
+    expect(
+      resolveModelSelection("atlascloud:zai-org/glm-5.2", defaultConfig.providers),
+    ).toMatchObject({
+      model: "zai-org/glm-5.2",
+      provider: "atlascloud",
+    });
+  });
+
   it("requires provider qualification when model names collide", () => {
     const providers = {
       ...defaultConfig.providers,

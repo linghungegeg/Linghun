@@ -4,9 +4,11 @@ import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import {
+  ATLASCLOUD_API_MODELS,
   CODEBASE_MEMORY_COMMAND,
   CODEBASE_MEMORY_ENV,
   DEEPSEEK_API_MODELS,
+  DEFAULT_ATLASCLOUD_BASE_URL,
   DEFAULT_DEEPSEEK_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
   DEFAULT_REQUESTY_BASE_URL,
@@ -521,6 +523,9 @@ const providerEnvKeys = new Set([
   "LINGHUN_REQUESTY_BASE_URL",
   "LINGHUN_REQUESTY_API_KEY",
   "LINGHUN_REQUESTY_MODEL",
+  "LINGHUN_ATLASCLOUD_BASE_URL",
+  "LINGHUN_ATLASCLOUD_API_KEY",
+  "LINGHUN_ATLASCLOUD_MODEL",
   "LINGHUN_GEMINI_BASE_URL",
   "LINGHUN_GEMINI_API_KEY",
   "LINGHUN_GEMINI_MODEL",
@@ -572,6 +577,12 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_REQUESTY_BASE_URL=https://router.requesty.ai/v1
 # LINGHUN_REQUESTY_API_KEY=
 # LINGHUN_REQUESTY_MODEL=openai/gpt-5.4-mini
+
+# Optional Atlas Cloud provider (one key routed to DeepSeek, Qwen, Kimi, GLM, MiniMax and more).
+# Keys: https://console.atlascloud.ai/api-keys
+# LINGHUN_ATLASCLOUD_BASE_URL=https://api.atlascloud.ai/v1
+# LINGHUN_ATLASCLOUD_API_KEY=
+# LINGHUN_ATLASCLOUD_MODEL=zai-org/glm-5.2
 
 # Optional Gemini native provider (chat-completions SSE + native web search).
 # LINGHUN_GEMINI_BASE_URL=https://api.example.com/v1
@@ -708,6 +719,14 @@ export const defaultConfig: LinghunConfig = {
       baseUrl: process.env.LINGHUN_REQUESTY_BASE_URL ?? DEFAULT_REQUESTY_BASE_URL,
       apiKey: process.env.LINGHUN_REQUESTY_API_KEY,
       model: process.env.LINGHUN_REQUESTY_MODEL ?? REQUESTY_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    },
+    atlascloud: {
+      type: "openai-compatible",
+      baseUrl: process.env.LINGHUN_ATLASCLOUD_BASE_URL ?? DEFAULT_ATLASCLOUD_BASE_URL,
+      apiKey: process.env.LINGHUN_ATLASCLOUD_API_KEY,
+      model: process.env.LINGHUN_ATLASCLOUD_MODEL ?? ATLASCLOUD_API_MODELS[0],
       endpointProfile: "chat_completions",
       compatibilityProfile: "strict_openai_compatible",
     },
