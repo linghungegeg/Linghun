@@ -212,7 +212,7 @@ describe("MiniMax model capabilities", () => {
     const flash = minimaxModels[0];
     const m27 = findKnownModel("MiniMax-M2.7");
 
-    expect(minimaxModels.map((model) => model.id)).toEqual(["MiniMax-M3.1-Flash", "MiniMax-M3"]);
+    expect(minimaxModels.map((model) => model.id)).toEqual(["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"]);
     expect(flash).toMatchObject({
       id: "MiniMax-M3.1-Flash",
       contextWindow: 1_000_000,

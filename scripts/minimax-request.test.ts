@@ -112,6 +112,18 @@ for (const host of ["api.minimax.io", "api.minimaxi.com"]) {
         expect(anthropic ? body.messages.at(-1).content[0].tool_use_id : body.messages.at(-1).tool_call_id).toBe(tool.id);
       });
 
+      it("forwards the M4 effort and output limit", async () => {
+        const { body } = await capture(config, { model: "MiniMax-M4", messages, reasoningLevel: "xhigh" });
+        expect(body.model).toBe("MiniMax-M4");
+        expect(body.max_tokens).toBe(262_144);
+        if (anthropic) {
+          expect(body.thinking).toEqual({ type: "adaptive" });
+          expect(body.output_config).toEqual({ effort: "xhigh" });
+        } else {
+          expect(body.reasoning_effort).toBe("xhigh");
+        }
+      });
+
       it("uses the Flash output limit when no lower limit is configured", async () => {
         const { body } = await capture(config, { messages });
         expect(body.max_tokens).toBe(524_288);
