@@ -543,6 +543,19 @@ export const minimaxModels: ModelInfo[] = [
     outputPricePerMTok: 0.6,
   },
   {
+    id: "MiniMax-M4",
+    displayName: "MiniMax M4",
+    providerId: "minimax",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 262_144,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+    inputPricePerMTok: 0.8,
+    outputPricePerMTok: 3.1,
+  },
+  {
     id: "MiniMax-M3",
     displayName: "MiniMax M3",
     providerId: "minimax",
@@ -1234,7 +1247,7 @@ function resolveSendableReasoning(
 
 function directMiniMaxModel(config: ProviderConfig, request: ModelRequest): string | undefined {
   const model = request.model ?? config.model;
-  if (model !== "MiniMax-M3.1-Flash" && model !== "MiniMax-M3") return undefined;
+  if (model !== "MiniMax-M4" && model !== "MiniMax-M3.1-Flash" && model !== "MiniMax-M3") return undefined;
   try {
     const url = new URL(config.baseUrl ?? "");
     return url.protocol === "https:" &&
@@ -1251,7 +1264,7 @@ function miniMaxReasoning(
   level: string | undefined,
   transport: "openai-reasoning-effort" | "anthropic-output-effort",
 ): ProviderReasoningCapability {
-  return model === "MiniMax-M3.1-Flash"
+  return model === "MiniMax-M3.1-Flash" || model === "MiniMax-M4"
     ? resolveSendableReasoning(level, transport, ["low", "medium", "high", "xhigh", "max"])
     : { sendReasoning: false, reasoningTransport: "model-controlled" };
 }
@@ -2197,7 +2210,7 @@ function createAnthropicMessagesProfileRequest(
   const minimaxModel = directMiniMaxModel(config, request);
   if (minimaxModel) {
     const level = request.reasoningLevel ?? config.reasoningLevel;
-    if (minimaxModel === "MiniMax-M3.1-Flash") {
+    if (minimaxModel === "MiniMax-M3.1-Flash" || minimaxModel === "MiniMax-M4") {
       body.thinking = { type: "adaptive" };
       if (level) body.output_config = { effort: normalizeOpenAiReasoningEffort(level) };
     } else if (level) {
