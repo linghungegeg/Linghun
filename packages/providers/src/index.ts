@@ -642,6 +642,33 @@ export const requestyModels: ModelInfo[] = [
   },
 ];
 
+// Atlas Cloud prices follow the live https://www.atlascloud.ai/models list, so they are
+// not pinned here either.
+export const atlascloudModels: ModelInfo[] = [
+  {
+    id: "zai-org/glm-5.2",
+    displayName: "GLM 5.2 (Atlas Cloud)",
+    providerId: "atlascloud",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 131_072,
+    supportsTools: true,
+    supportsVision: false,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "deepseek-ai/deepseek-v4-pro",
+    displayName: "DeepSeek V4 Pro (Atlas Cloud)",
+    providerId: "atlascloud",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 393_216,
+    supportsTools: true,
+    supportsVision: false,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 export function findKnownModel(modelId: string): ModelInfo | undefined {
   const normalized = normalizeDeepSeekModelName(modelId);
   return (
@@ -649,7 +676,8 @@ export function findKnownModel(modelId: string): ModelInfo | undefined {
     minimaxModels.find((model) => model.id === normalized) ??
     legacyMiniMaxModels.find((model) => model.id === normalized) ??
     uberllmModels.find((model) => model.id === normalized) ??
-    requestyModels.find((model) => model.id === normalized)
+    requestyModels.find((model) => model.id === normalized) ??
+    atlascloudModels.find((model) => model.id === normalized)
   );
 }
 

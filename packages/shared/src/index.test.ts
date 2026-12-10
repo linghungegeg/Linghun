@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  ATLASCLOUD_API_MODELS,
+  DEFAULT_ATLASCLOUD_BASE_URL,
   DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
   DEFAULT_MINIMAX_CN_ANTHROPIC_BASE_URL,
@@ -18,6 +20,7 @@ import {
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   canonicalPathKeyForCompare,
+  isAtlasCloudApiModel,
   isMiniMaxApiModel,
   isMiniMaxImageModel,
   isPathInside,
@@ -112,6 +115,18 @@ describe("Requesty provider constants", () => {
     expect(isRequestyApiModel("openai/gpt-5.4-mini")).toBe(true);
     expect(isRequestyApiModel("anthropic/claude-sonnet-5-5")).toBe(true);
     expect(isRequestyApiModel("deepseek-chat")).toBe(false);
+  });
+});
+
+describe("Atlas Cloud provider constants", () => {
+  it("exposes the OpenAI-compatible Atlas Cloud base URL", () => {
+    expect(DEFAULT_ATLASCLOUD_BASE_URL).toBe("https://api.atlascloud.ai/v1");
+  });
+
+  it("lists the default Atlas Cloud models and recognizes them", () => {
+    expect(ATLASCLOUD_API_MODELS).toEqual(["zai-org/glm-5.2", "deepseek-ai/deepseek-v4-pro"]);
+    expect(isAtlasCloudApiModel("zai-org/glm-5.2")).toBe(true);
+    expect(isAtlasCloudApiModel("deepseek-chat")).toBe(false);
   });
 });
 

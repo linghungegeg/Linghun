@@ -102,6 +102,18 @@ export function isRequestyApiModel(model: string): model is RequestyApiModel {
   return (REQUESTY_API_MODELS as readonly string[]).includes(model);
 }
 
+// Atlas Cloud is an OpenAI-compatible gateway with one key in front of DeepSeek, Qwen, Kimi,
+// GLM, MiniMax and other hosted models. Model ids use the vendor/model form. Keys:
+// https://console.atlascloud.ai/api-keys
+export const DEFAULT_ATLASCLOUD_BASE_URL = "https://api.atlascloud.ai/v1";
+
+export const ATLASCLOUD_API_MODELS = ["zai-org/glm-5.2", "deepseek-ai/deepseek-v4-pro"] as const;
+export type AtlasCloudApiModel = (typeof ATLASCLOUD_API_MODELS)[number];
+
+export function isAtlasCloudApiModel(model: string): model is AtlasCloudApiModel {
+  return (ATLASCLOUD_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";
