@@ -424,6 +424,27 @@ describe("config directories", () => {
     });
   });
 
+  it("registers Atlara as a first-class OpenAI-compatible provider and resolves its default model", () => {
+    const atlara = defaultConfig.providers.atlara;
+
+    expect(atlara?.type).toBe("openai-compatible");
+    expect(atlara?.baseUrl).toBe("https://api.atlara.ai/v1");
+    expect(atlara?.model).toBe("DeepSeek-V4.1-Flash");
+    expect(atlara?.endpointProfile).toBe("chat_completions");
+
+    expect(resolveModelSelection("DeepSeek-V4.1-Flash", defaultConfig.providers)).toMatchObject({
+      model: "DeepSeek-V4.1-Flash",
+      provider: "atlara",
+      legacyAlias: false,
+    });
+    expect(
+      resolveModelSelection("atlara:DeepSeek-V4.1-Flash", defaultConfig.providers),
+    ).toMatchObject({
+      model: "DeepSeek-V4.1-Flash",
+      provider: "atlara",
+    });
+  });
+
   it("requires provider qualification when model names collide", () => {
     const providers = {
       ...defaultConfig.providers,
