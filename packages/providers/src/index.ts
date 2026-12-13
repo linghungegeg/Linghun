@@ -669,6 +669,33 @@ export const atlascloudModels: ModelInfo[] = [
   },
 ];
 
+// Atlara model ids are case-sensitive; prices follow the live https://atlara.ai/models list,
+// so they are not pinned here either.
+export const atlaraModels: ModelInfo[] = [
+  {
+    id: "DeepSeek-V4.1-Flash",
+    displayName: "DeepSeek V4.1 Flash (Atlara)",
+    providerId: "atlara",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 65_536,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: false,
+  },
+  {
+    id: "GLM-5.3",
+    displayName: "GLM 5.3 (Atlara)",
+    providerId: "atlara",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 65_536,
+    supportsTools: true,
+    supportsVision: false,
+    supportsThinking: true,
+    supportsPromptCache: false,
+  },
+];
+
 export function findKnownModel(modelId: string): ModelInfo | undefined {
   const normalized = normalizeDeepSeekModelName(modelId);
   return (
@@ -677,7 +704,8 @@ export function findKnownModel(modelId: string): ModelInfo | undefined {
     legacyMiniMaxModels.find((model) => model.id === normalized) ??
     uberllmModels.find((model) => model.id === normalized) ??
     requestyModels.find((model) => model.id === normalized) ??
-    atlascloudModels.find((model) => model.id === normalized)
+    atlascloudModels.find((model) => model.id === normalized) ??
+    atlaraModels.find((model) => model.id === normalized)
   );
 }
 

@@ -4,10 +4,12 @@ import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import {
+  ATLARA_API_MODELS,
   ATLASCLOUD_API_MODELS,
   CODEBASE_MEMORY_COMMAND,
   CODEBASE_MEMORY_ENV,
   DEEPSEEK_API_MODELS,
+  DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
   DEFAULT_DEEPSEEK_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
@@ -526,6 +528,9 @@ const providerEnvKeys = new Set([
   "LINGHUN_ATLASCLOUD_BASE_URL",
   "LINGHUN_ATLASCLOUD_API_KEY",
   "LINGHUN_ATLASCLOUD_MODEL",
+  "LINGHUN_ATLARA_BASE_URL",
+  "LINGHUN_ATLARA_API_KEY",
+  "LINGHUN_ATLARA_MODEL",
   "LINGHUN_GEMINI_BASE_URL",
   "LINGHUN_GEMINI_API_KEY",
   "LINGHUN_GEMINI_MODEL",
@@ -583,6 +588,12 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_ATLASCLOUD_BASE_URL=https://api.atlascloud.ai/v1
 # LINGHUN_ATLASCLOUD_API_KEY=
 # LINGHUN_ATLASCLOUD_MODEL=zai-org/glm-5.2
+
+# Optional Atlara provider (local-first, OpenAI-compatible: open models plus Claude, GPT and Gemini).
+# Keys: https://cloud.atlara.ai
+# LINGHUN_ATLARA_BASE_URL=https://api.atlara.ai/v1
+# LINGHUN_ATLARA_API_KEY=
+# LINGHUN_ATLARA_MODEL=DeepSeek-V4.1-Flash
 
 # Optional Gemini native provider (chat-completions SSE + native web search).
 # LINGHUN_GEMINI_BASE_URL=https://api.example.com/v1
@@ -727,6 +738,14 @@ export const defaultConfig: LinghunConfig = {
       baseUrl: process.env.LINGHUN_ATLASCLOUD_BASE_URL ?? DEFAULT_ATLASCLOUD_BASE_URL,
       apiKey: process.env.LINGHUN_ATLASCLOUD_API_KEY,
       model: process.env.LINGHUN_ATLASCLOUD_MODEL ?? ATLASCLOUD_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    },
+    atlara: {
+      type: "openai-compatible",
+      baseUrl: process.env.LINGHUN_ATLARA_BASE_URL ?? DEFAULT_ATLARA_BASE_URL,
+      apiKey: process.env.LINGHUN_ATLARA_API_KEY,
+      model: process.env.LINGHUN_ATLARA_MODEL ?? ATLARA_API_MODELS[0],
       endpointProfile: "chat_completions",
       compatibilityProfile: "strict_openai_compatible",
     },

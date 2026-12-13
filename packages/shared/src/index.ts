@@ -114,6 +114,18 @@ export function isAtlasCloudApiModel(model: string): model is AtlasCloudApiModel
   return (ATLASCLOUD_API_MODELS as readonly string[]).includes(model);
 }
 
+// Atlara is a local-first, OpenAI-compatible API: one key for open models (DeepSeek, GLM,
+// Qwen) plus Claude, GPT and Gemini. Model ids are case-sensitive. Keys:
+// https://cloud.atlara.ai
+export const DEFAULT_ATLARA_BASE_URL = "https://api.atlara.ai/v1";
+
+export const ATLARA_API_MODELS = ["DeepSeek-V4.1-Flash", "GLM-5.3"] as const;
+export type AtlaraApiModel = (typeof ATLARA_API_MODELS)[number];
+
+export function isAtlaraApiModel(model: string): model is AtlaraApiModel {
+  return (ATLARA_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";

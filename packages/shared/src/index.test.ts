@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  ATLARA_API_MODELS,
   ATLASCLOUD_API_MODELS,
+  DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
   DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
@@ -20,6 +22,7 @@ import {
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   canonicalPathKeyForCompare,
+  isAtlaraApiModel,
   isAtlasCloudApiModel,
   isMiniMaxApiModel,
   isMiniMaxImageModel,
@@ -127,6 +130,18 @@ describe("Atlas Cloud provider constants", () => {
     expect(ATLASCLOUD_API_MODELS).toEqual(["zai-org/glm-5.2", "deepseek-ai/deepseek-v4-pro"]);
     expect(isAtlasCloudApiModel("zai-org/glm-5.2")).toBe(true);
     expect(isAtlasCloudApiModel("deepseek-chat")).toBe(false);
+  });
+});
+
+describe("Atlara provider constants", () => {
+  it("exposes the OpenAI-compatible Atlara base URL", () => {
+    expect(DEFAULT_ATLARA_BASE_URL).toBe("https://api.atlara.ai/v1");
+  });
+
+  it("lists the default Atlara models and recognizes them", () => {
+    expect(ATLARA_API_MODELS).toEqual(["DeepSeek-V4.1-Flash", "GLM-5.3"]);
+    expect(isAtlaraApiModel("DeepSeek-V4.1-Flash")).toBe(true);
+    expect(isAtlaraApiModel("deepseek-v4.1-flash")).toBe(false);
   });
 });
 

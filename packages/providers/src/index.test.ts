@@ -12,6 +12,7 @@ import {
   type ModelRequest,
   OpenAiCompatibleProvider,
   type Provider,
+  atlaraModels,
   atlascloudModels,
   deepSeekModels,
   findKnownModel,
@@ -322,6 +323,28 @@ describe("Atlas Cloud model capabilities", () => {
     expect(findKnownModel("zai-org/glm-5.2")?.providerId).toBe("atlascloud");
     expect(findKnownModel("deepseek-ai/deepseek-v4-pro")?.displayName).toBe("DeepSeek V4 Pro (Atlas Cloud)");
     expect(findKnownModel("deepseek/deepseek-v4-pro")?.providerId).toBe("uberllm");
+  });
+});
+
+describe("Atlara model capabilities", () => {
+  it("records Atlara model context and capability metadata", () => {
+    const flash = atlaraModels[0];
+
+    expect(atlaraModels.map((model) => model.id)).toEqual(["DeepSeek-V4.1-Flash", "GLM-5.3"]);
+    expect(flash).toMatchObject({
+      providerId: "atlara",
+      contextWindow: 1_000_000,
+      maxOutputTokens: 65_536,
+      supportsTools: true,
+      supportsVision: true,
+      supportsThinking: true,
+    });
+    expect(flash.inputPricePerMTok).toBeUndefined();
+  });
+
+  it("resolves Atlara models through the shared known-model lookup", () => {
+    expect(findKnownModel("DeepSeek-V4.1-Flash")?.providerId).toBe("atlara");
+    expect(findKnownModel("GLM-5.3")?.displayName).toBe("GLM 5.3 (Atlara)");
   });
 });
 
