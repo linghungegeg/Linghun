@@ -642,7 +642,7 @@ export const requestyModels: ModelInfo[] = [
   },
 ];
 
-// Atlas Cloud prices follow the live https://www.atlascloud.ai/models list, so they are
+// Atlas Cloud prices follow the live https://www.atlascloud.ai/models?utm_source=github&utm_medium=link&utm_campaign=Linghun list, so they are
 // not pinned here either.
 export const atlascloudModels: ModelInfo[] = [
   {

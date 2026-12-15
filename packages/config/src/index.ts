@@ -596,7 +596,7 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_REQUESTY_MODEL=openai/gpt-5.4-mini
 
 # Optional Atlas Cloud provider (one key routed to DeepSeek, Qwen, Kimi, GLM, MiniMax and more).
-# Keys: https://console.atlascloud.ai/api-keys
+# Keys: https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=Linghun
 # LINGHUN_ATLASCLOUD_BASE_URL=https://api.atlascloud.ai/v1
 # LINGHUN_ATLASCLOUD_API_KEY=
 # LINGHUN_ATLASCLOUD_MODEL=zai-org/glm-5.2
