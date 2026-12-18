@@ -348,6 +348,35 @@ describe("Atlara model capabilities", () => {
   });
 });
 
+describe("Cheaper Inference", () => {
+  it("uses the gateway's model metadata only for its own requests", async () => {
+    const config = {
+      id: "cheaper-inference",
+      type: "openai-compatible",
+      baseUrl: "https://api.cheaperinference.com/v1",
+      model: "gpt-5.4-mini",
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    } as const;
+    const provider = new OpenAiCompatibleProvider(config);
+    const [model] = await provider.listModels();
+    expect(model).toMatchObject({
+      providerId: "cheaper-inference",
+      contextWindow: 400_000,
+      supportsTools: true,
+      supportsVision: true,
+    });
+    const request = { messages: [{ role: "user" as const, content: "hello" }] };
+    expect(provider.createChatRequest(request)).toMatchObject({
+      model: "gpt-5.4-mini",
+      stream: true,
+      max_tokens: 128_000,
+    });
+    const other = new OpenAiCompatibleProvider({ ...config, id: "other" });
+    expect(other.createChatRequest(request).max_tokens).toBe(16_384);
+  });
+});
+
 describe("OpenAI compatible provider", () => {
   it("constructs a streaming chat completion request", () => {
     const provider = new OpenAiCompatibleProvider({
