@@ -528,6 +528,8 @@ const providerEnvKeys = new Set([
   "LINGHUN_ATLASCLOUD_BASE_URL",
   "LINGHUN_ATLASCLOUD_API_KEY",
   "LINGHUN_ATLASCLOUD_MODEL",
+  "LINGHUN_CHEAPER_INFERENCE_API_KEY",
+  "LINGHUN_CHEAPER_INFERENCE_MODEL",
   "LINGHUN_ATLARA_BASE_URL",
   "LINGHUN_ATLARA_API_KEY",
   "LINGHUN_ATLARA_MODEL",
@@ -588,6 +590,11 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_ATLASCLOUD_BASE_URL=https://api.atlascloud.ai/v1
 # LINGHUN_ATLASCLOUD_API_KEY=
 # LINGHUN_ATLASCLOUD_MODEL=zai-org/glm-5.2
+
+# Optional Cheaper Inference provider. Model IDs: https://api.cheaperinference.com/public/models
+# Use cheaper-inference:gpt-5.4-mini to select it explicitly. Adding a key keeps existing routes.
+# LINGHUN_CHEAPER_INFERENCE_API_KEY=
+# LINGHUN_CHEAPER_INFERENCE_MODEL=gpt-5.4-mini
 
 # Optional Atlara provider (local-first, OpenAI-compatible: open models plus Claude, GPT and Gemini).
 # Keys: https://cloud.atlara.ai
@@ -1409,15 +1416,32 @@ function providerEnvToConfig(values: Record<string, string>): Partial<LinghunCon
       values.LINGHUN_GROK_API_KEY ||
       values.LINGHUN_GROK_MODEL,
   );
+  const providerConfig: Record<string, ProviderConfig> = {};
+  const cheaperInferenceKey = (
+    process.env.LINGHUN_CHEAPER_INFERENCE_API_KEY ?? values.LINGHUN_CHEAPER_INFERENCE_API_KEY
+  )?.trim();
+  if (cheaperInferenceKey) {
+    validateProviderApiKey(cheaperInferenceKey);
+    providerConfig["cheaper-inference"] = {
+      type: "openai-compatible",
+      baseUrl: "https://api.cheaperinference.com/v1",
+      apiKey: cheaperInferenceKey,
+      model:
+        (process.env.LINGHUN_CHEAPER_INFERENCE_MODEL ?? values.LINGHUN_CHEAPER_INFERENCE_MODEL)?.trim() ||
+        "gpt-5.4-mini",
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    };
+  }
   if (
     !hasMainProviderValue &&
     !hasDeepSeekProviderValue &&
     !hasGeminiProviderValue &&
     !hasGrokProviderValue
   ) {
-    return {};
+    // A secondary provider must not replace the user's primary model or routes.
+    return cheaperInferenceKey ? { providers: providerConfig } : {};
   }
-  const providerConfig: Record<string, ProviderConfig> = {};
   const openAiProvider: Partial<ProviderConfig> = {};
   if (hasMainProviderValue) {
     const endpointProfile = normalizeEndpointProfile(

@@ -696,6 +696,28 @@ export const atlaraModels: ModelInfo[] = [
   },
 ];
 
+// Cheaper Inference uses unprefixed model IDs. Scope these limits to the provider
+// so a matching ID on another OpenAI-compatible endpoint keeps its own defaults.
+export const cheaperInferenceModels: ModelInfo[] = [
+  {
+    id: "gpt-5.4-mini",
+    displayName: "GPT-5.4 mini (Cheaper Inference)",
+    providerId: "cheaper-inference",
+    contextWindow: 400_000,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
+function findProviderModel(config: ProviderConfig, modelId: string): ModelInfo | undefined {
+  return config.id === "cheaper-inference"
+    ? cheaperInferenceModels.find((model) => model.id === modelId)
+    : findKnownModel(modelId);
+}
+
 export function findKnownModel(modelId: string): ModelInfo | undefined {
   const normalized = normalizeDeepSeekModelName(modelId);
   return (
@@ -956,7 +978,7 @@ export class OpenAiCompatibleProvider implements Provider {
   }
 
   async listModels(): Promise<ModelInfo[]> {
-    const known = findKnownModel(this.config.model);
+    const known = findProviderModel(this.config, this.config.model);
     if (known) {
       return [{ ...known, providerId: this.id }];
     }
@@ -2499,7 +2521,7 @@ function resolveMaxOutputTokens(
   request: ModelRequest,
   config: ProviderConfig,
 ): number {
-  const known = findKnownModel(model);
+  const known = findProviderModel(config, model);
   const maxAllowed = known?.maxOutputTokens ?? config.maxOutputTokens ?? 4_096;
   const requested = request.maxOutputTokens ?? config.maxOutputTokens ?? maxAllowed;
   return Math.min(requested, maxAllowed);
@@ -2511,7 +2533,7 @@ function createOptionalMaxTokens<K extends "max_tokens" | "max_output_tokens">(
   config: ProviderConfig,
 ): Partial<Record<K, number>> {
   const model = request.model ?? config.model;
-  const known = findKnownModel(model);
+  const known = findProviderModel(config, model);
   // Phase 6.5: 已知模型取自身 maxOutputTokens；未知模型补默认 16384。
   // 用户显式配置（request.maxOutputTokens / config.maxOutputTokens）始终优先。
   const modelCap = known?.maxOutputTokens ?? 16_384;
