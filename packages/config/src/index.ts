@@ -12,9 +12,11 @@ import {
   DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
   DEFAULT_DEEPSEEK_BASE_URL,
+  DEFAULT_INFER_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
   DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
+  INFER_API_MODELS,
   type Language,
   MINIMAX_API_MODELS,
   type PermissionMode,
@@ -533,6 +535,9 @@ const providerEnvKeys = new Set([
   "LINGHUN_ATLARA_BASE_URL",
   "LINGHUN_ATLARA_API_KEY",
   "LINGHUN_ATLARA_MODEL",
+  "LINGHUN_INFER_BASE_URL",
+  "LINGHUN_INFER_API_KEY",
+  "LINGHUN_INFER_MODEL",
   "LINGHUN_GEMINI_BASE_URL",
   "LINGHUN_GEMINI_API_KEY",
   "LINGHUN_GEMINI_MODEL",
@@ -601,6 +606,12 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_ATLARA_BASE_URL=https://api.atlara.ai/v1
 # LINGHUN_ATLARA_API_KEY=
 # LINGHUN_ATLARA_MODEL=DeepSeek-V4.1-Flash
+
+# Optional Infer by Flow7 provider (OpenAI-compatible; ids are infer/<model>:<route>).
+# Keys: https://infer.flow7.org/app#/keys Models and routes: https://infer.flow7.org/models
+# LINGHUN_INFER_BASE_URL=https://infer.flow7.org/v1
+# LINGHUN_INFER_API_KEY=
+# LINGHUN_INFER_MODEL=infer/gpt-6.3-astra:low-cost
 
 # Optional Gemini native provider (chat-completions SSE + native web search).
 # LINGHUN_GEMINI_BASE_URL=https://api.example.com/v1
@@ -753,6 +764,14 @@ export const defaultConfig: LinghunConfig = {
       baseUrl: process.env.LINGHUN_ATLARA_BASE_URL ?? DEFAULT_ATLARA_BASE_URL,
       apiKey: process.env.LINGHUN_ATLARA_API_KEY,
       model: process.env.LINGHUN_ATLARA_MODEL ?? ATLARA_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    },
+    infer: {
+      type: "openai-compatible",
+      baseUrl: process.env.LINGHUN_INFER_BASE_URL ?? DEFAULT_INFER_BASE_URL,
+      apiKey: process.env.LINGHUN_INFER_API_KEY,
+      model: process.env.LINGHUN_INFER_MODEL ?? INFER_API_MODELS[0],
       endpointProfile: "chat_completions",
       compatibilityProfile: "strict_openai_compatible",
     },

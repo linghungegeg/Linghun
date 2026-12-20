@@ -126,6 +126,21 @@ export function isAtlaraApiModel(model: string): model is AtlaraApiModel {
   return (ATLARA_API_MODELS as readonly string[]).includes(model);
 }
 
+// Infer by Flow7 is an OpenAI-compatible API for GPT, Claude, Gemini, Grok and other
+// models. Model ids are `infer/<model>:<route>`, where the route (low-cost, balanced,
+// stable, official) picks how the request is served. Keys: https://infer.flow7.org/app#/keys
+export const DEFAULT_INFER_BASE_URL = "https://infer.flow7.org/v1";
+
+export const INFER_API_MODELS = [
+  "infer/gpt-6.3-astra:low-cost",
+  "infer/claude-opus-5-5:low-cost",
+] as const;
+export type InferApiModel = (typeof INFER_API_MODELS)[number];
+
+export function isInferApiModel(model: string): model is InferApiModel {
+  return (INFER_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";
