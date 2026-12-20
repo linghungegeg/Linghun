@@ -4,6 +4,7 @@ import {
   ATLASCLOUD_API_MODELS,
   DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
+  DEFAULT_INFER_BASE_URL,
   DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
   DEFAULT_MINIMAX_CN_ANTHROPIC_BASE_URL,
@@ -11,6 +12,7 @@ import {
   DEFAULT_MINIMAX_IMAGE_MODEL,
   DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
+  INFER_API_MODELS,
   LINGHUN_CLI_NAME,
   LINGHUN_NAME,
   LINGHUN_VERSION,
@@ -24,6 +26,7 @@ import {
   canonicalPathKeyForCompare,
   isAtlaraApiModel,
   isAtlasCloudApiModel,
+  isInferApiModel,
   isMiniMaxApiModel,
   isMiniMaxImageModel,
   isPathInside,
@@ -142,6 +145,21 @@ describe("Atlara provider constants", () => {
     expect(ATLARA_API_MODELS).toEqual(["DeepSeek-V4.1-Flash", "GLM-5.3"]);
     expect(isAtlaraApiModel("DeepSeek-V4.1-Flash")).toBe(true);
     expect(isAtlaraApiModel("deepseek-v4.1-flash")).toBe(false);
+  });
+});
+
+describe("Infer provider constants", () => {
+  it("exposes the OpenAI-compatible Infer base URL", () => {
+    expect(DEFAULT_INFER_BASE_URL).toBe("https://infer.flow7.org/v1");
+  });
+
+  it("lists the default Infer models with their route suffix and recognizes them", () => {
+    expect(INFER_API_MODELS).toEqual([
+      "infer/gpt-6.3-astra:low-cost",
+      "infer/claude-opus-5-5:low-cost",
+    ]);
+    expect(isInferApiModel("infer/gpt-6.3-astra:low-cost")).toBe(true);
+    expect(isInferApiModel("infer/gpt-6.3-astra")).toBe(false);
   });
 });
 

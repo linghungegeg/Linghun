@@ -464,6 +464,27 @@ describe("config directories", () => {
     });
   });
 
+  it("registers Infer as a first-class OpenAI-compatible provider and resolves its route-suffixed ids", () => {
+    const infer = defaultConfig.providers.infer;
+
+    expect(infer?.type).toBe("openai-compatible");
+    expect(infer?.baseUrl).toBe("https://infer.flow7.org/v1");
+    expect(infer?.model).toBe("infer/gpt-6.3-astra:low-cost");
+    expect(infer?.endpointProfile).toBe("chat_completions");
+
+    expect(resolveModelSelection("infer/gpt-6.3-astra:low-cost", defaultConfig.providers)).toMatchObject({
+      model: "infer/gpt-6.3-astra:low-cost",
+      provider: "infer",
+      legacyAlias: false,
+    });
+    expect(
+      resolveModelSelection("infer:infer/gpt-6.3-astra:low-cost", defaultConfig.providers),
+    ).toMatchObject({
+      model: "infer/gpt-6.3-astra:low-cost",
+      provider: "infer",
+    });
+  });
+
   it("registers Atlara as a first-class OpenAI-compatible provider and resolves its default model", () => {
     const atlara = defaultConfig.providers.atlara;
 

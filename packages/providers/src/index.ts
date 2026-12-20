@@ -696,6 +696,35 @@ export const atlaraModels: ModelInfo[] = [
   },
 ];
 
+// Infer ids carry the route after the colon and are sent unchanged. Context is capped by the
+// route's published input limit (1,000,000 characters); the output cap is kept at 32,768 so a
+// default request does not ask for the model's full 128,000 tokens. Prices are not pinned:
+// they follow the live catalog at https://infer.flow7.org/api/public/catalog.
+export const inferModels: ModelInfo[] = [
+  {
+    id: "infer/gpt-6.3-astra:low-cost",
+    displayName: "GPT-6.3 Astra, Low cost route (Infer)",
+    providerId: "infer",
+    contextWindow: 250_000,
+    maxOutputTokens: 32_768,
+    supportsTools: true,
+    supportsVision: false,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "infer/claude-opus-5-5:low-cost",
+    displayName: "Claude Opus 5.5, Low cost route (Infer)",
+    providerId: "infer",
+    contextWindow: 250_000,
+    maxOutputTokens: 32_768,
+    supportsTools: true,
+    supportsVision: false,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 // Cheaper Inference uses unprefixed model IDs. Scope these limits to the provider
 // so a matching ID on another OpenAI-compatible endpoint keeps its own defaults.
 export const cheaperInferenceModels: ModelInfo[] = [
@@ -727,7 +756,8 @@ export function findKnownModel(modelId: string): ModelInfo | undefined {
     uberllmModels.find((model) => model.id === normalized) ??
     requestyModels.find((model) => model.id === normalized) ??
     atlascloudModels.find((model) => model.id === normalized) ??
-    atlaraModels.find((model) => model.id === normalized)
+    atlaraModels.find((model) => model.id === normalized) ??
+    inferModels.find((model) => model.id === normalized)
   );
 }
 

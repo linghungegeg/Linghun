@@ -16,6 +16,7 @@ import {
   atlascloudModels,
   deepSeekModels,
   findKnownModel,
+  inferModels,
   joinBaseUrlAndEndpoint,
   minimaxModels,
   normalizeProviderError,
@@ -345,6 +346,57 @@ describe("Atlara model capabilities", () => {
   it("resolves Atlara models through the shared known-model lookup", () => {
     expect(findKnownModel("DeepSeek-V4.1-Flash")?.providerId).toBe("atlara");
     expect(findKnownModel("GLM-5.3")?.displayName).toBe("GLM 5.3 (Atlara)");
+  });
+});
+
+describe("Infer model capabilities", () => {
+  it("records Infer model context and capability metadata", () => {
+    expect(inferModels.map((model) => model.id)).toEqual([
+      "infer/gpt-6.3-astra:low-cost",
+      "infer/claude-opus-5-5:low-cost",
+    ]);
+    for (const model of inferModels) {
+      expect(model).toMatchObject({
+        providerId: "infer",
+        contextWindow: 250_000,
+        maxOutputTokens: 32_768,
+        supportsTools: true,
+        supportsVision: false,
+        supportsPromptCache: true,
+      });
+      expect(model.inputPricePerMTok).toBeUndefined();
+    }
+  });
+
+  it("resolves Infer models through the shared known-model lookup", () => {
+    expect(findKnownModel("infer/claude-opus-5-5:low-cost")?.providerId).toBe("infer");
+    expect(findKnownModel("infer/claude-opus-5-5")).toBeUndefined();
+  });
+
+  it("sends the route-suffixed id unchanged on Chat Completions with no reasoning field", () => {
+    const provider = new OpenAiCompatibleProvider({
+      id: "infer",
+      type: "openai-compatible",
+      baseUrl: "https://infer.flow7.org/v1",
+      model: "infer/claude-opus-5-5:low-cost",
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    });
+    const body = provider.createChatRequest({ messages: [{ role: "user", content: "hello" }] });
+    expect(body).toMatchObject({
+      model: "infer/claude-opus-5-5:low-cost",
+      stream: true,
+      max_tokens: 32_768,
+    });
+    expect(body).not.toHaveProperty("reasoning");
+    expect(body).not.toHaveProperty("reasoning_effort");
+    expect(
+      resolveEffectiveEndpointProfile({
+        configEndpointProfile: "chat_completions",
+        configBaseUrl: "https://infer.flow7.org/v1",
+        configModel: "infer/claude-opus-5-5:low-cost",
+      }).endpointProfile,
+    ).toBe("chat_completions");
   });
 });
 
