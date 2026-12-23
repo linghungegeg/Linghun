@@ -141,6 +141,21 @@ export function isInferApiModel(model: string): model is InferApiModel {
   return (INFER_API_MODELS as readonly string[]).includes(model);
 }
 
+// BF16 is an OpenAI-compatible API for open-weights models (DeepSeek, GLM, Kimi, Qwen,
+// and smart-router aliases). Model ids use the vendor/model form; live catalog:
+// https://api.bf16.ai/v1/models. Keys: https://bf16.ai/dashboard/keys
+export const DEFAULT_BF16_BASE_URL = "https://api.bf16.ai/v1";
+
+export const BF16_API_MODELS = [
+  "deepseek/deepseek-v4.1-flash-uncensored",
+  "zai-org/glm-5.3-uncensored",
+] as const;
+export type Bf16ApiModel = (typeof BF16_API_MODELS)[number];
+
+export function isBf16ApiModel(model: string): model is Bf16ApiModel {
+  return (BF16_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";

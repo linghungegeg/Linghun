@@ -14,6 +14,7 @@ import {
   type Provider,
   atlaraModels,
   atlascloudModels,
+  bf16Models,
   deepSeekModels,
   findKnownModel,
   inferModels,
@@ -395,6 +396,72 @@ describe("Infer model capabilities", () => {
         configEndpointProfile: "chat_completions",
         configBaseUrl: "https://infer.flow7.org/v1",
         configModel: "infer/claude-opus-5-5:low-cost",
+      }).endpointProfile,
+    ).toBe("chat_completions");
+  });
+});
+
+describe("BF16 model capabilities", () => {
+  it("records BF16 model context and capability metadata", () => {
+    const [flash, glm] = bf16Models;
+
+    expect(bf16Models.map((model) => model.id)).toEqual([
+      "deepseek/deepseek-v4.1-flash-uncensored",
+      "zai-org/glm-5.3-uncensored",
+    ]);
+    expect(flash).toMatchObject({
+      providerId: "bf16",
+      contextWindow: 1_048_576,
+      maxOutputTokens: 131_072,
+      supportsTools: true,
+      supportsVision: true,
+      supportsThinking: true,
+      supportsPromptCache: true,
+    });
+    expect(glm).toMatchObject({
+      providerId: "bf16",
+      contextWindow: 1_048_576,
+      maxOutputTokens: 131_072,
+      supportsTools: true,
+      supportsVision: false,
+      supportsThinking: true,
+      supportsPromptCache: true,
+    });
+    for (const model of bf16Models) {
+      expect(model.inputPricePerMTok).toBeUndefined();
+    }
+  });
+
+  it("resolves BF16 models through the shared known-model lookup without colliding with MartLLM", () => {
+    expect(findKnownModel("deepseek/deepseek-v4.1-flash-uncensored")?.providerId).toBe("bf16");
+    expect(findKnownModel("zai-org/glm-5.3-uncensored")?.displayName).toBe(
+      "GLM-5.3 Flagship (BF16)",
+    );
+    expect(findKnownModel("deepseek/deepseek-v4.1-flash")?.providerId).toBe("uberllm");
+  });
+
+  it("builds a strict OpenAI-compatible Chat Completions request for BF16 models", () => {
+    const provider = new OpenAiCompatibleProvider({
+      id: "bf16",
+      type: "openai-compatible",
+      baseUrl: "https://api.bf16.ai/v1",
+      model: "deepseek/deepseek-v4.1-flash-uncensored",
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    });
+    const body = provider.createChatRequest({ messages: [{ role: "user", content: "hello" }] });
+    expect(body).toMatchObject({
+      model: "deepseek/deepseek-v4.1-flash-uncensored",
+      stream: true,
+      max_tokens: 131_072,
+    });
+    expect(body).not.toHaveProperty("reasoning");
+    expect(body).not.toHaveProperty("reasoning_effort");
+    expect(
+      resolveEffectiveEndpointProfile({
+        configEndpointProfile: "chat_completions",
+        configBaseUrl: "https://api.bf16.ai/v1",
+        configModel: "deepseek/deepseek-v4.1-flash-uncensored",
       }).endpointProfile,
     ).toBe("chat_completions");
   });
