@@ -6,11 +6,13 @@ import { basename, dirname, join, resolve } from "node:path";
 import {
   ATLARA_API_MODELS,
   ATLASCLOUD_API_MODELS,
+  BF16_API_MODELS,
   CODEBASE_MEMORY_COMMAND,
   CODEBASE_MEMORY_ENV,
   DEEPSEEK_API_MODELS,
   DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
+  DEFAULT_BF16_BASE_URL,
   DEFAULT_DEEPSEEK_BASE_URL,
   DEFAULT_INFER_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
@@ -538,6 +540,9 @@ const providerEnvKeys = new Set([
   "LINGHUN_INFER_BASE_URL",
   "LINGHUN_INFER_API_KEY",
   "LINGHUN_INFER_MODEL",
+  "LINGHUN_BF16_BASE_URL",
+  "LINGHUN_BF16_API_KEY",
+  "LINGHUN_BF16_MODEL",
   "LINGHUN_GEMINI_BASE_URL",
   "LINGHUN_GEMINI_API_KEY",
   "LINGHUN_GEMINI_MODEL",
@@ -612,6 +617,12 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_INFER_BASE_URL=https://infer.flow7.org/v1
 # LINGHUN_INFER_API_KEY=
 # LINGHUN_INFER_MODEL=infer/gpt-6.3-astra:low-cost
+
+# Optional BF16 provider (OpenAI-compatible API for open-weights models).
+# Keys: https://bf16.ai/dashboard/keys Models: https://bf16.ai/models
+# LINGHUN_BF16_BASE_URL=https://api.bf16.ai/v1
+# LINGHUN_BF16_API_KEY=
+# LINGHUN_BF16_MODEL=deepseek/deepseek-v4.1-flash-uncensored
 
 # Optional Gemini native provider (chat-completions SSE + native web search).
 # LINGHUN_GEMINI_BASE_URL=https://api.example.com/v1
@@ -772,6 +783,14 @@ export const defaultConfig: LinghunConfig = {
       baseUrl: process.env.LINGHUN_INFER_BASE_URL ?? DEFAULT_INFER_BASE_URL,
       apiKey: process.env.LINGHUN_INFER_API_KEY,
       model: process.env.LINGHUN_INFER_MODEL ?? INFER_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    },
+    bf16: {
+      type: "openai-compatible",
+      baseUrl: process.env.LINGHUN_BF16_BASE_URL ?? DEFAULT_BF16_BASE_URL,
+      apiKey: process.env.LINGHUN_BF16_API_KEY,
+      model: process.env.LINGHUN_BF16_MODEL ?? BF16_API_MODELS[0],
       endpointProfile: "chat_completions",
       compatibilityProfile: "strict_openai_compatible",
     },

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   ATLARA_API_MODELS,
   ATLASCLOUD_API_MODELS,
+  BF16_API_MODELS,
   DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
+  DEFAULT_BF16_BASE_URL,
   DEFAULT_INFER_BASE_URL,
   DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
@@ -26,6 +28,7 @@ import {
   canonicalPathKeyForCompare,
   isAtlaraApiModel,
   isAtlasCloudApiModel,
+  isBf16ApiModel,
   isInferApiModel,
   isMiniMaxApiModel,
   isMiniMaxImageModel,
@@ -160,6 +163,22 @@ describe("Infer provider constants", () => {
     ]);
     expect(isInferApiModel("infer/gpt-6.3-astra:low-cost")).toBe(true);
     expect(isInferApiModel("infer/gpt-6.3-astra")).toBe(false);
+  });
+});
+
+describe("BF16 provider constants", () => {
+  it("exposes the OpenAI-compatible BF16 base URL", () => {
+    expect(DEFAULT_BF16_BASE_URL).toBe("https://api.bf16.ai/v1");
+  });
+
+  it("lists the default BF16 models and recognizes them", () => {
+    expect(BF16_API_MODELS).toEqual([
+      "deepseek/deepseek-v4.1-flash-uncensored",
+      "zai-org/glm-5.3-uncensored",
+    ]);
+    expect(isBf16ApiModel("deepseek/deepseek-v4.1-flash-uncensored")).toBe(true);
+    expect(isBf16ApiModel("zai-org/glm-5.3-uncensored")).toBe(true);
+    expect(isBf16ApiModel("deepseek/deepseek-v4.1-flash")).toBe(false);
   });
 });
 

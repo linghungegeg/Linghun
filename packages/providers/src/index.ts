@@ -725,6 +725,33 @@ export const inferModels: ModelInfo[] = [
   },
 ];
 
+// BF16 model limits and capabilities follow the live catalog at https://api.bf16.ai/v1/models.
+// Prices are not pinned here: they follow https://bf16.ai/models.
+export const bf16Models: ModelInfo[] = [
+  {
+    id: "deepseek/deepseek-v4.1-flash-uncensored",
+    displayName: "DeepSeek V4.1 Flash 1214 (BF16)",
+    providerId: "bf16",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 131_072,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "zai-org/glm-5.3-uncensored",
+    displayName: "GLM-5.3 Flagship (BF16)",
+    providerId: "bf16",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 131_072,
+    supportsTools: true,
+    supportsVision: false,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 // Cheaper Inference uses unprefixed model IDs. Scope these limits to the provider
 // so a matching ID on another OpenAI-compatible endpoint keeps its own defaults.
 export const cheaperInferenceModels: ModelInfo[] = [
@@ -757,7 +784,8 @@ export function findKnownModel(modelId: string): ModelInfo | undefined {
     requestyModels.find((model) => model.id === normalized) ??
     atlascloudModels.find((model) => model.id === normalized) ??
     atlaraModels.find((model) => model.id === normalized) ??
-    inferModels.find((model) => model.id === normalized)
+    inferModels.find((model) => model.id === normalized) ??
+    bf16Models.find((model) => model.id === normalized)
   );
 }
 

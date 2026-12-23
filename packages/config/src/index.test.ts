@@ -485,6 +485,29 @@ describe("config directories", () => {
     });
   });
 
+  it("registers BF16 as a first-class OpenAI-compatible provider and resolves its default model", () => {
+    const bf16 = defaultConfig.providers.bf16;
+
+    expect(bf16?.type).toBe("openai-compatible");
+    expect(bf16?.baseUrl).toBe("https://api.bf16.ai/v1");
+    expect(bf16?.model).toBe("deepseek/deepseek-v4.1-flash-uncensored");
+    expect(bf16?.endpointProfile).toBe("chat_completions");
+
+    expect(
+      resolveModelSelection("deepseek/deepseek-v4.1-flash-uncensored", defaultConfig.providers),
+    ).toMatchObject({
+      model: "deepseek/deepseek-v4.1-flash-uncensored",
+      provider: "bf16",
+      legacyAlias: false,
+    });
+    expect(
+      resolveModelSelection("bf16:deepseek/deepseek-v4.1-flash-uncensored", defaultConfig.providers),
+    ).toMatchObject({
+      model: "deepseek/deepseek-v4.1-flash-uncensored",
+      provider: "bf16",
+    });
+  });
+
   it("registers Atlara as a first-class OpenAI-compatible provider and resolves its default model", () => {
     const atlara = defaultConfig.providers.atlara;
 
