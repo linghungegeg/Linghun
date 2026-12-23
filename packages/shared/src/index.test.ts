@@ -73,7 +73,7 @@ describe("MiniMax image constants", () => {
   });
 
   it("lists the current image models and recognizes them", () => {
-    expect(MINIMAX_IMAGE_MODELS).toEqual(["image-01", "image-01-live"]);
+    expect(MINIMAX_IMAGE_MODELS).toEqual(["image-01", "image-01-live", "MiniMax-H3-Image"]);
     expect(DEFAULT_MINIMAX_IMAGE_MODEL).toBe("image-01");
     expect(isMiniMaxImageModel("image-01")).toBe(true);
     expect(isMiniMaxImageModel("image-01-live")).toBe(true);
