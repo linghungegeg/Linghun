@@ -752,6 +752,33 @@ export const bf16Models: ModelInfo[] = [
   },
 ];
 
+// Straitly model limits follow the live list at https://api.straitly.ai/v1/models.
+// Prices are not pinned here: they follow https://straitly.ai/pricing.
+export const straitlyModels: ModelInfo[] = [
+  {
+    id: "deepseek/deepseek-v4-1-flash-1017",
+    displayName: "DeepSeek V4.1 Flash 1017 (Straitly)",
+    providerId: "straitly",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 393_216,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "anthropic/claude-haiku-5-5",
+    displayName: "Claude Haiku 5.5 (Straitly)",
+    providerId: "straitly",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 16_384,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 // Cheaper Inference uses unprefixed model IDs. Scope these limits to the provider
 // so a matching ID on another OpenAI-compatible endpoint keeps its own defaults.
 export const cheaperInferenceModels: ModelInfo[] = [
@@ -785,7 +812,8 @@ export function findKnownModel(modelId: string): ModelInfo | undefined {
     atlascloudModels.find((model) => model.id === normalized) ??
     atlaraModels.find((model) => model.id === normalized) ??
     inferModels.find((model) => model.id === normalized) ??
-    bf16Models.find((model) => model.id === normalized)
+    bf16Models.find((model) => model.id === normalized) ??
+    straitlyModels.find((model) => model.id === normalized)
   );
 }
 

@@ -508,6 +508,29 @@ describe("config directories", () => {
     });
   });
 
+  it("registers Straitly as a first-class OpenAI-compatible provider and resolves its default model", () => {
+    const straitly = defaultConfig.providers.straitly;
+
+    expect(straitly?.type).toBe("openai-compatible");
+    expect(straitly?.baseUrl).toBe("https://api.straitly.ai/v1");
+    expect(straitly?.model).toBe("deepseek/deepseek-v4-1-flash-1017");
+    expect(straitly?.endpointProfile).toBe("chat_completions");
+
+    expect(
+      resolveModelSelection("deepseek/deepseek-v4-1-flash-1017", defaultConfig.providers),
+    ).toMatchObject({
+      model: "deepseek/deepseek-v4-1-flash-1017",
+      provider: "straitly",
+      legacyAlias: false,
+    });
+    expect(
+      resolveModelSelection("straitly:deepseek/deepseek-v4-1-flash-1017", defaultConfig.providers),
+    ).toMatchObject({
+      model: "deepseek/deepseek-v4-1-flash-1017",
+      provider: "straitly",
+    });
+  });
+
   it("registers Atlara as a first-class OpenAI-compatible provider and resolves its default model", () => {
     const atlara = defaultConfig.providers.atlara;
 
