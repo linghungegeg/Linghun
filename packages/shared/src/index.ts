@@ -159,6 +159,21 @@ export function isBf16ApiModel(model: string): model is Bf16ApiModel {
   return (BF16_API_MODELS as readonly string[]).includes(model);
 }
 
+// Straitly is an OpenAI-compatible AI gateway: one key for Claude, GPT, Gemini, Grok, DeepSeek
+// and other models. Both ids use the vendor/model form, so the Claude id stays on Chat
+// Completions. Live list: https://api.straitly.ai/v1/models. Keys: https://straitly.ai/app/keys
+export const DEFAULT_STRAITLY_BASE_URL = "https://api.straitly.ai/v1";
+
+export const STRAITLY_API_MODELS = [
+  "deepseek/deepseek-v4-1-flash-1017",
+  "anthropic/claude-haiku-5-5",
+] as const;
+export type StraitlyApiModel = (typeof STRAITLY_API_MODELS)[number];
+
+export function isStraitlyApiModel(model: string): model is StraitlyApiModel {
+  return (STRAITLY_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";

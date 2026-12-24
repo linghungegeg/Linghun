@@ -13,6 +13,7 @@ import {
   DEFAULT_MINIMAX_CN_BASE_URL,
   DEFAULT_MINIMAX_IMAGE_MODEL,
   DEFAULT_REQUESTY_BASE_URL,
+  DEFAULT_STRAITLY_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
   INFER_API_MODELS,
   LINGHUN_CLI_NAME,
@@ -23,6 +24,7 @@ import {
   MINIMAX_IMAGE_MODELS,
   MINIMAX_IMAGE_URL_TTL_HOURS,
   REQUESTY_API_MODELS,
+  STRAITLY_API_MODELS,
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   canonicalPathKeyForCompare,
@@ -34,6 +36,7 @@ import {
   isMiniMaxImageModel,
   isPathInside,
   isRequestyApiModel,
+  isStraitlyApiModel,
   isUberLlmApiModel,
   normalizePathSeparators,
   pathsReferToSameLocation,
@@ -179,6 +182,22 @@ describe("BF16 provider constants", () => {
     expect(isBf16ApiModel("deepseek/deepseek-v4.1-flash-uncensored")).toBe(true);
     expect(isBf16ApiModel("zai-org/glm-5.3-uncensored")).toBe(true);
     expect(isBf16ApiModel("deepseek/deepseek-v4.1-flash")).toBe(false);
+  });
+});
+
+describe("Straitly provider constants", () => {
+  it("exposes the OpenAI-compatible Straitly base URL", () => {
+    expect(DEFAULT_STRAITLY_BASE_URL).toBe("https://api.straitly.ai/v1");
+  });
+
+  it("lists the default Straitly models and recognizes them", () => {
+    expect(STRAITLY_API_MODELS).toEqual([
+      "deepseek/deepseek-v4-1-flash-1017",
+      "anthropic/claude-haiku-5-5",
+    ]);
+    expect(isStraitlyApiModel("deepseek/deepseek-v4-1-flash-1017")).toBe(true);
+    expect(isStraitlyApiModel("anthropic/claude-haiku-5-5")).toBe(true);
+    expect(isStraitlyApiModel("deepseek/deepseek-v4.1-flash")).toBe(false);
   });
 });
 

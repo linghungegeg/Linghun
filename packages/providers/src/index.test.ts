@@ -29,6 +29,7 @@ import {
   resolveProviderBaseUrlDiagnostic,
   requestyModels,
   resolveProviderRuntimeContract,
+  straitlyModels,
   uberllmModels,
 } from "./index.js";
 
@@ -462,6 +463,67 @@ describe("BF16 model capabilities", () => {
         configEndpointProfile: "chat_completions",
         configBaseUrl: "https://api.bf16.ai/v1",
         configModel: "deepseek/deepseek-v4.1-flash-uncensored",
+      }).endpointProfile,
+    ).toBe("chat_completions");
+  });
+});
+
+describe("Straitly model capabilities", () => {
+  it("records Straitly model context and capability metadata", () => {
+    const [flash, haiku] = straitlyModels;
+
+    expect(straitlyModels.map((model) => model.id)).toEqual([
+      "deepseek/deepseek-v4-1-flash-1017",
+      "anthropic/claude-haiku-5-5",
+    ]);
+    expect(flash).toMatchObject({
+      providerId: "straitly",
+      contextWindow: 1_048_576,
+      maxOutputTokens: 393_216,
+      supportsTools: true,
+      supportsVision: true,
+    });
+    expect(haiku).toMatchObject({
+      providerId: "straitly",
+      contextWindow: 1_000_000,
+      maxOutputTokens: 16_384,
+      supportsTools: true,
+      supportsVision: true,
+    });
+    for (const model of straitlyModels) {
+      expect(model.inputPricePerMTok).toBeUndefined();
+    }
+  });
+
+  it("resolves Straitly models without colliding with MartLLM or Requesty", () => {
+    expect(findKnownModel("deepseek/deepseek-v4-1-flash-1017")?.providerId).toBe("straitly");
+    expect(findKnownModel("anthropic/claude-haiku-5-5")?.providerId).toBe("straitly");
+    expect(findKnownModel("deepseek/deepseek-v4.1-flash")?.providerId).toBe("uberllm");
+    expect(findKnownModel("anthropic/claude-sonnet-5-5")?.providerId).toBe("requesty");
+  });
+
+  it("builds strict Chat Completions requests and keeps the Claude id on that endpoint", () => {
+    const provider = new OpenAiCompatibleProvider({
+      id: "straitly",
+      type: "openai-compatible",
+      baseUrl: "https://api.straitly.ai/v1",
+      model: "deepseek/deepseek-v4-1-flash-1017",
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    });
+    const body = provider.createChatRequest({ messages: [{ role: "user", content: "hello" }] });
+    expect(body).toMatchObject({
+      model: "deepseek/deepseek-v4-1-flash-1017",
+      stream: true,
+      max_tokens: 393_216,
+    });
+    expect(body).not.toHaveProperty("reasoning");
+    expect(body).not.toHaveProperty("reasoning_effort");
+    expect(
+      resolveEffectiveEndpointProfile({
+        configEndpointProfile: "chat_completions",
+        configBaseUrl: "https://api.straitly.ai/v1",
+        configModel: "anthropic/claude-haiku-5-5",
       }).endpointProfile,
     ).toBe("chat_completions");
   });
