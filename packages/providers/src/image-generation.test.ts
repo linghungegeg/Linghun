@@ -37,9 +37,151 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("MiniMax-H3-Image", () => {
+  const request = { model: "MiniMax-H3-Image", prompt: "test" };
+
+  it("validates size, ratio, enhancement and total JPEG area independently of Image 01", () => {
+    for (const options of [
+      { width: 640, height: 1024, count: 1 },
+      { width: 5000, height: 4000, count: 4, responseFormat: "base64" },
+      { aspectRatio: "300:100", area: "1K", count: 10, promptOptimizer: false },
+      { aspectRatio: "100:300", area: "4K", count: 4, responseFormat: "base64" },
+      { width: 600, height: 1800, promptOptimizer: false },
+      { area: "2K", count: 10, responseFormat: "base64" },
+      { prompt: "𠮷".repeat(32000) },
+    ] as const) expect(createImageGenerationRequestBody({ ...request, outputFormat: "jpeg", ...options })).toBeDefined();
+    for (const options of [
+      { width: 640, height: 1023 }, { width: 5001, height: 4000 }, { aspectRatio: "300:99" },
+      { width: 1024, height: 1024, aspectRatio: "1:1", area: "1K" },
+      { area: "2K", promptOptimizer: false }, { count: 5, responseFormat: "base64" },
+      { count: 11 }, { seed: 5 }, { prompt: "x".repeat(32001) }, { height: 1024 },
+    ] as const) expect(() => createImageGenerationRequestBody({ ...request, outputFormat: "jpeg", ...options })).toThrow();
+    expect(() => createImageGenerationRequestBody({ ...request, responseFormat: "base64", count: 2 })).toThrow();
+    expect(createImageGenerationRequestBody({ ...request, responseFormat: "base64" }).output_format).toBe("png");
+  });
+
+  it("routes by region and keeps successful images alongside indexed failures", async () => {
+    const fetchMock = vi.fn<FetchMock>().mockImplementation(async () => jsonResponse({
+      data: [{ error: { code: "1027", message: "rejected" } }, { b64_json: "YQ==" }],
+      request_id: "trace-h3", usage: { generated_images: 1 },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    for (const baseUrl of [DEFAULT_MINIMAX_CN_BASE_URL, "https://api.minimax.cn/v1", DEFAULT_MINIMAX_BASE_URL]) {
+      const result = await generateImage({ apiKey: "test", baseUrl,
+        request: { ...request, width: 2720, height: 1536, count: 2, responseFormat: "base64", promptOptimizer: false },
+      });
+      const [url, init] = fetchMock.mock.calls.at(-1)!;
+      expect(url).toBe(baseUrl === DEFAULT_MINIMAX_BASE_URL
+        ? "https://api.minimax.io/v1/images/generations" : "https://api.minimax.cn/v1/images/generations");
+      expect(JSON.parse(String(init?.body))).toEqual({ ...request, size: "2720x1536", n: 2,
+        response_format: "b64_json", output_format: "png", disable_prompt_enhanced: true });
+      expect(result).toMatchObject({ imagesBase64: ["YQ=="], successCount: 1, failedCount: 1,
+        failures: [{ index: 1, code: "1027" }], traceId: "trace-h3" });
+    }
+    expect(decodeImageGenerationResponse({ data: [{ url: "https://example.invalid/img" }] }))
+      .toMatchObject({ successCount: 1, urlTtlHours: 24 });
+    expect(() => decodeImageGenerationResponse({ data: [{ error: { code: "1027" } }] })).toThrow();
+  });
+
+  it.each([400, 401, 402, 422, 429, 500])("does not retry HTTP %i", async (status) => {
+    const mock = vi.fn<FetchMock>().mockResolvedValue(jsonResponse({}, status));
+    vi.stubGlobal("fetch", mock);
+    await expect(generateImage({ apiKey: "test", baseUrl: DEFAULT_MINIMAX_BASE_URL, request })).rejects.toThrow(String(status));
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not follow redirects that can replay a billable POST", async () => {
+    const mock = vi.fn<FetchMock>().mockResolvedValue(jsonResponse({ data: [{ url: "https://example.invalid/img" }] }));
+    vi.stubGlobal("fetch", mock);
+    await generateImage({ apiKey: "test", baseUrl: DEFAULT_MINIMAX_BASE_URL, request });
+    expect(mock.mock.calls[0]?.[1]?.redirect).toBe("error");
+  });
+
+  it("keeps the timeout active until the H3 response body is read", async () => {
+    vi.useFakeTimers();
+    try {
+      const mock = vi.fn<FetchMock>().mockImplementation(async (_, init) => {
+        const response = jsonResponse({});
+        vi.spyOn(response, "json").mockImplementation(() => new Promise((_, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        }));
+        return response;
+      });
+      vi.stubGlobal("fetch", mock);
+      const pending = generateImage({ apiKey: "test", baseUrl: DEFAULT_MINIMAX_BASE_URL, request }).catch((error) => error);
+      await vi.advanceTimersByTimeAsync(600000);
+      expect(mock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+      expect(await pending).toMatchObject({ code: "PROVIDER_REQUEST_TIMEOUT", recoverable: false });
+      expect(mock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rejects URLs when an inline H3 image was requested", async () => {
+    vi.stubGlobal("fetch", async () => jsonResponse({ data: [{ url: "https://example.invalid/img" }] }));
+    await expect(generateImage({ apiKey: "test", baseUrl: DEFAULT_MINIMAX_BASE_URL, request: { ...request, responseFormat: "base64" } }))
+      .rejects.toMatchObject({ code: "IMAGE_RESPONSE_MALFORMED", recoverable: false });
+  });
+
+  it.each([
+    { responseFormat: "url", image: { url: "https://example.invalid/img" } },
+    { responseFormat: "base64", image: { b64_json: "YQ==" } },
+  ] as const)("rejects a single item carrying both an error and $responseFormat data", async ({ responseFormat, image }) => {
+    const mock = vi.fn<FetchMock>().mockImplementation(async () => jsonResponse({
+      data: [image, { ...image, error: { code: "1027", message: "rejected" } }],
+    }));
+    vi.stubGlobal("fetch", mock);
+    await expect(generateImage({
+      apiKey: "test", baseUrl: DEFAULT_MINIMAX_BASE_URL,
+      request: { ...request, count: 2, area: "1K", responseFormat },
+    })).rejects.toMatchObject({ code: "IMAGE_RESPONSE_MALFORMED", recoverable: false });
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not accept an error envelope as a successful batch", () => {
+    expect(() => decodeImageGenerationResponse({
+      base_resp: { status_code: 1008 }, data: [{ url: "https://example.invalid/img" }],
+    })).toThrow(/1008/);
+  });
+
+  it.each([undefined, "", "bad", "https://gateway.example/v1", "https://notminimaxi.com", "http://api.minimax.io"])(
+    "rejects unverified H3 routes before fetch: %s", async (baseUrl) => {
+      const mock = vi.fn<FetchMock>();
+      vi.stubGlobal("fetch", mock);
+      await expect(generateImage({ apiKey: "test", baseUrl, request })).rejects.toThrow(/official MiniMax/);
+      expect(mock).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["!!!", " ", "A", "Y==="])("rejects malformed inline data: %s", (b64_json) => {
+    expect(() => decodeImageGenerationResponse({ data: [{ b64_json }] })).toThrow(/Invalid H3/);
+  });
+
+  it("does not resubmit after a generation timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      const mock = vi.fn<FetchMock>().mockImplementation((_url, init) => new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      }));
+      vi.stubGlobal("fetch", mock);
+      const check = expect(generateImage({ apiKey: "test", baseUrl: DEFAULT_MINIMAX_BASE_URL, request })).rejects.toMatchObject({
+        code: "PROVIDER_REQUEST_TIMEOUT", recoverable: false, message: expect.stringMatching(/billed/),
+      });
+      await vi.advanceTimersByTimeAsync(599999);
+      expect(mock.mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await check;
+      expect(mock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("image model registry", () => {
-  it("registers both image models with the default first", () => {
-    expect(minimaxImageModels.map((model) => model.id)).toEqual(["image-01", "image-01-live"]);
+  it("registers image models with the default first", () => {
+    expect(minimaxImageModels.map((model) => model.id)).toEqual(["image-01", "image-01-live", "MiniMax-H3-Image"]);
     expect(defaultImageModelId).toBe("image-01");
     for (const model of minimaxImageModels) {
       expect(model.providerId).toBe("minimax");
@@ -52,7 +194,7 @@ describe("image model registry", () => {
     expect(findKnownImageModel("image-01")?.displayName).toBe("MiniMax Image 01");
     expect(findKnownImageModel("image-01-live")?.displayName).toBe("MiniMax Image 01 Live");
     expect(findKnownImageModel("MiniMax-M3")).toBeUndefined();
-    expect(listKnownImageModels()).toHaveLength(2);
+    expect(listKnownImageModels()).toHaveLength(3);
   });
 });
 

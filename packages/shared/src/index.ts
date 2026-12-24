@@ -49,7 +49,8 @@ export const MINIMAX_IMAGE_ENDPOINTS: Readonly<Record<MiniMaxRegion, string>> = 
   cn_zh: `${DEFAULT_MINIMAX_CN_BASE_URL}${MINIMAX_IMAGE_ENDPOINT_PATH}`,
 };
 
-export const MINIMAX_IMAGE_MODELS = ["image-01", "image-01-live"] as const;
+export const H3_IMAGE_MODEL = "MiniMax-H3-Image";
+export const MINIMAX_IMAGE_MODELS = ["image-01", "image-01-live", H3_IMAGE_MODEL] as const;
 export type MiniMaxImageModel = (typeof MINIMAX_IMAGE_MODELS)[number];
 
 export const DEFAULT_MINIMAX_IMAGE_MODEL: MiniMaxImageModel = "image-01";
@@ -68,7 +69,9 @@ export function isMiniMaxImageModel(model: string): model is MiniMaxImageModel {
 export function resolveMiniMaxRegion(baseUrl?: string): MiniMaxRegion {
   if (!baseUrl) return "global_en";
   try {
-    return new URL(baseUrl).hostname.endsWith("minimaxi.com") ? "cn_zh" : "global_en";
+    const host = new URL(baseUrl).hostname;
+    return host.endsWith(".minimaxi.com") || host === "minimaxi.com" || host === "api.minimax.cn"
+      ? "cn_zh" : "global_en";
   } catch {
     return "global_en";
   }
