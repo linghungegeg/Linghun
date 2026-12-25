@@ -779,6 +779,34 @@ export const straitlyModels: ModelInfo[] = [
   },
 ];
 
+// Context windows follow https://scrokroad.com/models, which also lists prices.
+// maxOutputTokens is set below the published 131,072 on purpose: it is sent as max_tokens, and
+// Scrokroad holds the maximum cost of a request against the prepaid balance while it runs.
+export const scrokroadModels: ModelInfo[] = [
+  {
+    id: "deepseek-v4.1-flash-uncensored",
+    displayName: "DeepSeek V4.1 Flash Uncensored (Scrokroad)",
+    providerId: "scrokroad",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 32_768,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "glm-5.4-uncensored",
+    displayName: "GLM-5.4 Uncensored (Scrokroad)",
+    providerId: "scrokroad",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 32_768,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 // Cheaper Inference uses unprefixed model IDs. Scope these limits to the provider
 // so a matching ID on another OpenAI-compatible endpoint keeps its own defaults.
 export const cheaperInferenceModels: ModelInfo[] = [
@@ -813,7 +841,8 @@ export function findKnownModel(modelId: string): ModelInfo | undefined {
     atlaraModels.find((model) => model.id === normalized) ??
     inferModels.find((model) => model.id === normalized) ??
     bf16Models.find((model) => model.id === normalized) ??
-    straitlyModels.find((model) => model.id === normalized)
+    straitlyModels.find((model) => model.id === normalized) ??
+    scrokroadModels.find((model) => model.id === normalized)
   );
 }
 

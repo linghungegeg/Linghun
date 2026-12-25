@@ -13,6 +13,7 @@ import {
   DEFAULT_MINIMAX_CN_BASE_URL,
   DEFAULT_MINIMAX_IMAGE_MODEL,
   DEFAULT_REQUESTY_BASE_URL,
+  DEFAULT_SCROKROAD_BASE_URL,
   DEFAULT_STRAITLY_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
   INFER_API_MODELS,
@@ -24,6 +25,7 @@ import {
   MINIMAX_IMAGE_MODELS,
   MINIMAX_IMAGE_URL_TTL_HOURS,
   REQUESTY_API_MODELS,
+  SCROKROAD_API_MODELS,
   STRAITLY_API_MODELS,
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
@@ -36,6 +38,7 @@ import {
   isMiniMaxImageModel,
   isPathInside,
   isRequestyApiModel,
+  isScrokroadApiModel,
   isStraitlyApiModel,
   isUberLlmApiModel,
   normalizePathSeparators,
@@ -198,6 +201,16 @@ describe("Straitly provider constants", () => {
     expect(isStraitlyApiModel("deepseek/deepseek-v4-1-flash-1017")).toBe(true);
     expect(isStraitlyApiModel("anthropic/claude-haiku-5-5")).toBe(true);
     expect(isStraitlyApiModel("deepseek/deepseek-v4.1-flash")).toBe(false);
+  });
+});
+
+describe("Scrokroad provider constants", () => {
+  it("exposes the base URL and recognizes only the unprefixed model ids", () => {
+    expect(DEFAULT_SCROKROAD_BASE_URL).toBe("https://api.scrokroad.com/v1");
+    for (const model of SCROKROAD_API_MODELS) {
+      expect(isScrokroadApiModel(model)).toBe(true);
+    }
+    expect(isScrokroadApiModel("deepseek/deepseek-v4.1-flash-uncensored")).toBe(false);
   });
 });
 
