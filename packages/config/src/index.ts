@@ -641,7 +641,7 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_STRAITLY_MODEL=deepseek/deepseek-v4-1-flash-1017
 
 # Optional TrustedRouter provider (OpenAI-compatible gateway, vendor/model ids).
-# Keys: https://trustedrouter.com/console/api-keys Docs: https://trustedrouter.com/docs
+# Keys: https://trustedrouter.com/console/api-keys?utm_source=linghun Docs: https://trustedrouter.com/docs?utm_source=linghun
 # LINGHUN_TRUSTEDROUTER_MODEL accepts any chat model id from https://api.trustedrouter.com/v1/models
 # LINGHUN_TRUSTEDROUTER_BASE_URL=https://api.trustedrouter.com/v1
 # LINGHUN_TRUSTEDROUTER_API_KEY=

@@ -177,7 +177,7 @@ export function isStraitlyApiModel(model: string): model is StraitlyApiModel {
 // TrustedRouter is an OpenAI-compatible gateway: one key for Claude, GPT, Gemini, Grok, DeepSeek
 // and other models. These ids carry built-in limits; any other chat model id from the live list
 // can be configured too. Live list: https://api.trustedrouter.com/v1/models.
-// Keys: https://trustedrouter.com/console/api-keys
+// Keys: https://trustedrouter.com/console/api-keys?utm_source=linghun
 export const DEFAULT_TRUSTEDROUTER_BASE_URL = "https://api.trustedrouter.com/v1";
 
 export const TRUSTEDROUTER_API_MODELS = [
