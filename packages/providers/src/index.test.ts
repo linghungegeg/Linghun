@@ -30,6 +30,7 @@ import {
   requestyModels,
   resolveProviderRuntimeContract,
   straitlyModels,
+  trustedrouterModels,
   uberllmModels,
 } from "./index.js";
 
@@ -555,6 +556,75 @@ describe("Cheaper Inference", () => {
     });
     const other = new OpenAiCompatibleProvider({ ...config, id: "other" });
     expect(other.createChatRequest(request).max_tokens).toBe(16_384);
+  });
+});
+
+describe("TrustedRouter", () => {
+  const config = {
+    id: "trustedrouter",
+    type: "openai-compatible",
+    baseUrl: "https://api.trustedrouter.com/v1",
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    endpointProfile: "chat_completions",
+    compatibilityProfile: "strict_openai_compatible",
+  } as const;
+  const request = { messages: [{ role: "user" as const, content: "hello" }] };
+
+  it("records metadata for the registered model ids", () => {
+    expect(trustedrouterModels.map((model) => model.id)).toEqual([
+      "deepseek/deepseek-v4.1-flash-1214",
+      "anthropic/claude-sonnet-5.6",
+      "openai/gpt-6.2-sol",
+      "google/gemini-3.8-flash",
+      "x-ai/grok-4.7",
+      "qwen/qwen4-max",
+      "moonshotai/kimi-k3.1-pro",
+      "z-ai/glm-5.4",
+      "mistralai/mistral-large-4",
+      "meta/muse-spark-1.3",
+      "minimax/minimax-m4",
+    ]);
+    for (const model of trustedrouterModels) {
+      expect(model.providerId).toBe("trustedrouter");
+      expect(model.maxOutputTokens).toBeLessThan(model.contextWindow);
+      expect(model.inputPricePerMTok).toBeUndefined();
+    }
+  });
+
+  it("uses the gateway's model metadata only for its own requests", async () => {
+    const provider = new OpenAiCompatibleProvider(config);
+    const [model] = await provider.listModels();
+    expect(model).toMatchObject({
+      providerId: "trustedrouter",
+      contextWindow: 1_048_576,
+      supportsTools: true,
+      supportsVision: true,
+    });
+    const body = provider.createChatRequest(request);
+    expect(body).toMatchObject({
+      model: "deepseek/deepseek-v4.1-flash-1214",
+      stream: true,
+      max_tokens: 128_000,
+    });
+    expect(body).not.toHaveProperty("reasoning");
+    expect(body).not.toHaveProperty("reasoning_effort");
+    const other = new OpenAiCompatibleProvider({ ...config, id: "other" });
+    expect(other.createChatRequest(request).max_tokens).toBe(16_384);
+  });
+
+  it("sends an unlisted model id unchanged and keeps Claude on Chat Completions", () => {
+    const unlisted = new OpenAiCompatibleProvider({ ...config, model: "openai/gpt-oss-120b" });
+    expect(unlisted.createChatRequest(request)).toMatchObject({
+      model: "openai/gpt-oss-120b",
+      max_tokens: 16_384,
+    });
+    expect(
+      resolveEffectiveEndpointProfile({
+        configEndpointProfile: "chat_completions",
+        configBaseUrl: config.baseUrl,
+        configModel: "anthropic/claude-sonnet-5.6",
+      }).endpointProfile,
+    ).toBe("chat_completions");
   });
 });
 

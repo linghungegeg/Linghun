@@ -795,7 +795,138 @@ export const cheaperInferenceModels: ModelInfo[] = [
   },
 ];
 
+// TrustedRouter limits follow the live list at https://api.trustedrouter.com/v1/models, with
+// output capped at 128,000 so a default request leaves room for the prompt. Its vendor/model ids
+// are shared with other gateways, so these limits are scoped to the provider as well.
+// Prices are not pinned here: they follow the same live list.
+export const trustedrouterModels: ModelInfo[] = [
+  {
+    id: "deepseek/deepseek-v4.1-flash-1214",
+    displayName: "DeepSeek V4.1 Flash 1214 (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "anthropic/claude-sonnet-5.6",
+    displayName: "Claude Sonnet 5.6 (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "openai/gpt-6.2-sol",
+    displayName: "GPT-6.2 Sol (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_050_000,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "google/gemini-3.8-flash",
+    displayName: "Gemini 3.8 Flash (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 65_536,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "x-ai/grok-4.7",
+    displayName: "Grok 4.7 (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 500_000,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "qwen/qwen4-max",
+    displayName: "Qwen4 Max (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "moonshotai/kimi-k3.1-pro",
+    displayName: "Kimi K3.1 Pro (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "z-ai/glm-5.4",
+    displayName: "GLM 5.4 (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "mistralai/mistral-large-4",
+    displayName: "Mistral Large 4 (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "meta/muse-spark-1.3",
+    displayName: "Muse Spark 1.3 (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "minimax/minimax-m4",
+    displayName: "MiniMax M4 (TrustedRouter)",
+    providerId: "trustedrouter",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 128_000,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 function findProviderModel(config: ProviderConfig, modelId: string): ModelInfo | undefined {
+  if (config.id === "trustedrouter") {
+    return trustedrouterModels.find((model) => model.id === modelId);
+  }
   return config.id === "cheaper-inference"
     ? cheaperInferenceModels.find((model) => model.id === modelId)
     : findKnownModel(modelId);

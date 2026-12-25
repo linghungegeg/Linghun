@@ -531,6 +531,29 @@ describe("config directories", () => {
     });
   });
 
+  it("registers TrustedRouter as a first-class OpenAI-compatible provider and resolves its default model", () => {
+    const trustedrouter = defaultConfig.providers.trustedrouter;
+
+    expect(trustedrouter?.type).toBe("openai-compatible");
+    expect(trustedrouter?.baseUrl).toBe("https://api.trustedrouter.com/v1");
+    expect(trustedrouter?.model).toBe("deepseek/deepseek-v4.1-flash-1214");
+    expect(trustedrouter?.endpointProfile).toBe("chat_completions");
+
+    expect(
+      resolveModelSelection("deepseek/deepseek-v4.1-flash-1214", defaultConfig.providers),
+    ).toMatchObject({
+      model: "deepseek/deepseek-v4.1-flash-1214",
+      provider: "trustedrouter",
+      legacyAlias: false,
+    });
+    expect(
+      resolveModelSelection("trustedrouter:deepseek/deepseek-v4.1-flash-1214", defaultConfig.providers),
+    ).toMatchObject({
+      model: "deepseek/deepseek-v4.1-flash-1214",
+      provider: "trustedrouter",
+    });
+  });
+
   it("registers Atlara as a first-class OpenAI-compatible provider and resolves its default model", () => {
     const atlara = defaultConfig.providers.atlara;
 
