@@ -15,6 +15,7 @@ import {
   DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_SCROKROAD_BASE_URL,
   DEFAULT_STRAITLY_BASE_URL,
+  DEFAULT_TRUSTEDROUTER_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
   INFER_API_MODELS,
   LINGHUN_CLI_NAME,
@@ -27,6 +28,7 @@ import {
   REQUESTY_API_MODELS,
   SCROKROAD_API_MODELS,
   STRAITLY_API_MODELS,
+  TRUSTEDROUTER_API_MODELS,
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   canonicalPathKeyForCompare,
@@ -40,6 +42,7 @@ import {
   isRequestyApiModel,
   isScrokroadApiModel,
   isStraitlyApiModel,
+  isTrustedRouterApiModel,
   isUberLlmApiModel,
   normalizePathSeparators,
   pathsReferToSameLocation,
@@ -201,6 +204,19 @@ describe("Straitly provider constants", () => {
     expect(isStraitlyApiModel("deepseek/deepseek-v4-1-flash-1017")).toBe(true);
     expect(isStraitlyApiModel("anthropic/claude-haiku-5-5")).toBe(true);
     expect(isStraitlyApiModel("deepseek/deepseek-v4.1-flash")).toBe(false);
+  });
+});
+
+describe("TrustedRouter provider constants", () => {
+  it("exposes the OpenAI-compatible TrustedRouter base URL", () => {
+    expect(DEFAULT_TRUSTEDROUTER_BASE_URL).toBe("https://api.trustedrouter.com/v1");
+  });
+
+  it("lists the default TrustedRouter model first and recognizes listed ids", () => {
+    expect(TRUSTEDROUTER_API_MODELS[0]).toBe("deepseek/deepseek-v4.1-flash-1214");
+    expect(new Set(TRUSTEDROUTER_API_MODELS).size).toBe(TRUSTEDROUTER_API_MODELS.length);
+    expect(isTrustedRouterApiModel("anthropic/claude-sonnet-5.6")).toBe(true);
+    expect(isTrustedRouterApiModel("claude-sonnet-5.6")).toBe(false);
   });
 });
 

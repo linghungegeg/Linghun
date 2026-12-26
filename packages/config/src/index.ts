@@ -19,6 +19,7 @@ import {
   DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_SCROKROAD_BASE_URL,
   DEFAULT_STRAITLY_BASE_URL,
+  DEFAULT_TRUSTEDROUTER_BASE_URL,
   DEFAULT_UBERLLM_BASE_URL,
   INFER_API_MODELS,
   type Language,
@@ -27,6 +28,7 @@ import {
   REQUESTY_API_MODELS,
   SCROKROAD_API_MODELS,
   STRAITLY_API_MODELS,
+  TRUSTEDROUTER_API_MODELS,
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   formatDiagnosticError,
@@ -550,6 +552,9 @@ const providerEnvKeys = new Set([
   "LINGHUN_STRAITLY_BASE_URL",
   "LINGHUN_STRAITLY_API_KEY",
   "LINGHUN_STRAITLY_MODEL",
+  "LINGHUN_TRUSTEDROUTER_BASE_URL",
+  "LINGHUN_TRUSTEDROUTER_API_KEY",
+  "LINGHUN_TRUSTEDROUTER_MODEL",
   "LINGHUN_SCROKROAD_BASE_URL",
   "LINGHUN_SCROKROAD_API_KEY",
   "LINGHUN_SCROKROAD_MODEL",
@@ -639,6 +644,13 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_STRAITLY_BASE_URL=https://api.straitly.ai/v1
 # LINGHUN_STRAITLY_API_KEY=
 # LINGHUN_STRAITLY_MODEL=deepseek/deepseek-v4-1-flash-1017
+
+# Optional TrustedRouter provider (OpenAI-compatible gateway, vendor/model ids).
+# Keys: https://trustedrouter.com/console/api-keys?utm_source=linghun Docs: https://trustedrouter.com/docs?utm_source=linghun
+# LINGHUN_TRUSTEDROUTER_MODEL accepts any chat model id from https://api.trustedrouter.com/v1/models
+# LINGHUN_TRUSTEDROUTER_BASE_URL=https://api.trustedrouter.com/v1
+# LINGHUN_TRUSTEDROUTER_API_KEY=
+# LINGHUN_TRUSTEDROUTER_MODEL=deepseek/deepseek-v4.1-flash-1214
 
 # Optional Scrokroad provider (OpenAI-compatible, open-weight models).
 # Keys: https://scrokroad.com/dashboard/keys Docs: https://scrokroad.com/docs
@@ -821,6 +833,14 @@ export const defaultConfig: LinghunConfig = {
       baseUrl: process.env.LINGHUN_STRAITLY_BASE_URL ?? DEFAULT_STRAITLY_BASE_URL,
       apiKey: process.env.LINGHUN_STRAITLY_API_KEY,
       model: process.env.LINGHUN_STRAITLY_MODEL ?? STRAITLY_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    },
+    trustedrouter: {
+      type: "openai-compatible",
+      baseUrl: process.env.LINGHUN_TRUSTEDROUTER_BASE_URL ?? DEFAULT_TRUSTEDROUTER_BASE_URL,
+      apiKey: process.env.LINGHUN_TRUSTEDROUTER_API_KEY,
+      model: process.env.LINGHUN_TRUSTEDROUTER_MODEL ?? TRUSTEDROUTER_API_MODELS[0],
       endpointProfile: "chat_completions",
       compatibilityProfile: "strict_openai_compatible",
     },
