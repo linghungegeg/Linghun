@@ -508,6 +508,21 @@ describe("config directories", () => {
     });
   });
 
+  it("registers Scrokroad and routes its unprefixed default model to it", () => {
+    expect(defaultConfig.providers.scrokroad).toMatchObject({
+      type: "openai-compatible",
+      baseUrl: "https://api.scrokroad.com/v1",
+      model: "deepseek-v4.1-flash-uncensored",
+      endpointProfile: "chat_completions",
+    });
+    expect(
+      resolveModelSelection("deepseek-v4.1-flash-uncensored", defaultConfig.providers),
+    ).toMatchObject({ provider: "scrokroad", legacyAlias: false });
+    expect(
+      resolveModelSelection("deepseek/deepseek-v4.1-flash-uncensored", defaultConfig.providers),
+    ).toMatchObject({ provider: "bf16" });
+  });
+
   it("registers Straitly as a first-class OpenAI-compatible provider and resolves its default model", () => {
     const straitly = defaultConfig.providers.straitly;
 

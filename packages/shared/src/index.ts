@@ -199,6 +199,20 @@ export function isTrustedRouterApiModel(model: string): model is TrustedRouterAp
   return (TRUSTEDROUTER_API_MODELS as readonly string[]).includes(model);
 }
 
+// Scrokroad is an OpenAI-compatible API for open-weight models, including uncensored variants.
+// Model ids have no vendor prefix. Models: https://scrokroad.com/models
+export const DEFAULT_SCROKROAD_BASE_URL = "https://api.scrokroad.com/v1";
+
+export const SCROKROAD_API_MODELS = [
+  "deepseek-v4.1-flash-uncensored",
+  "glm-5.4-uncensored",
+] as const;
+export type ScrokroadApiModel = (typeof SCROKROAD_API_MODELS)[number];
+
+export function isScrokroadApiModel(model: string): model is ScrokroadApiModel {
+  return (SCROKROAD_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";

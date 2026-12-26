@@ -29,6 +29,7 @@ import {
   resolveProviderBaseUrlDiagnostic,
   requestyModels,
   resolveProviderRuntimeContract,
+  scrokroadModels,
   straitlyModels,
   trustedrouterModels,
   uberllmModels,
@@ -527,6 +528,38 @@ describe("Straitly model capabilities", () => {
         configModel: "anthropic/claude-haiku-5-5",
       }).endpointProfile,
     ).toBe("chat_completions");
+  });
+});
+
+describe("Scrokroad models", () => {
+  it("resolves its unprefixed ids without taking the vendor-prefixed ones", () => {
+    for (const model of scrokroadModels) {
+      expect(findKnownModel(model.id)).toBe(model);
+    }
+    expect(findKnownModel("deepseek/deepseek-v4.1-flash-uncensored")?.providerId).toBe("bf16");
+  });
+
+  it("caps max_tokens by default and keeps an explicit limit", () => {
+    const config = {
+      id: "scrokroad",
+      type: "openai-compatible" as const,
+      baseUrl: "https://api.scrokroad.com/v1",
+      model: "glm-5.4-uncensored",
+      endpointProfile: "chat_completions" as const,
+      compatibilityProfile: "strict_openai_compatible" as const,
+    };
+    const messages = [{ role: "user" as const, content: "hello" }];
+
+    expect(new OpenAiCompatibleProvider(config).createChatRequest({ messages })).toMatchObject({
+      model: "glm-5.4-uncensored",
+      stream: true,
+      max_tokens: 32_768,
+    });
+    expect(
+      new OpenAiCompatibleProvider({ ...config, maxOutputTokens: 8_192 }).createChatRequest({
+        messages,
+      }),
+    ).toMatchObject({ max_tokens: 8_192 });
   });
 });
 
