@@ -464,6 +464,96 @@ describe("config directories", () => {
     });
   });
 
+  const presetProviders = [
+    ["minimax", "MINIMAX"],
+    ["uberllm", "UBERLLM"],
+    ["requesty", "REQUESTY"],
+    ["atlascloud", "ATLASCLOUD"],
+    ["atlara", "ATLARA"],
+    ["infer", "INFER"],
+    ["bf16", "BF16"],
+    ["straitly", "STRAITLY"],
+    ["trustedrouter", "TRUSTEDROUTER"],
+    ["scrokroad", "SCROKROAD"],
+  ] as const;
+
+  it.each(presetProviders)("keeps the %s shell key after a saved model choice", async (id, prefix) => {
+    const home = await mkdtemp(join(tmpdir(), "linghun-home-"));
+    const project = await mkdtemp(join(tmpdir(), "linghun-config-"));
+    vi.stubEnv("LINGHUN_CONFIG_DIR", join(home, ".linghun"));
+    vi.stubEnv(`LINGHUN_${prefix}_API_KEY`, "test-shell-key");
+    vi.resetModules();
+    const first = await import("./index.js");
+    const before = await first.loadConfig(project);
+    const model = before.providers[id]?.model;
+    expect(before.providers[id]?.apiKey).toBe("test-shell-key");
+    await first.saveModelRoute("executor", `${id}:${model}`, project);
+    expect(await readFile(getProjectSettingsPath(project), "utf8")).not.toContain("test-shell-key");
+
+    vi.resetModules();
+    const reopened = await (await import("./index.js")).loadConfig(project);
+    expect(reopened.providers[id]).toEqual(before.providers[id]);
+    expect(reopened.modelRoutes.routes.find((route) => route.role === "executor")).toMatchObject({
+      provider: id,
+      primaryModel: model,
+    });
+  });
+
+  it.each(presetProviders)("reads the %s key from provider.env", async (id, prefix) => {
+    const home = await mkdtemp(join(tmpdir(), "linghun-home-"));
+    const project = await mkdtemp(join(tmpdir(), "linghun-config-"));
+    vi.stubEnv("LINGHUN_CONFIG_DIR", join(home, ".linghun"));
+    await mkdir(join(home, ".linghun"), { recursive: true });
+    const path = getProviderEnvPath(home);
+    await writeFile(path, `LINGHUN_${prefix}_API_KEY=\n`, "utf8");
+    const original = await loadConfig(project);
+    expect(original.providers[id]).toEqual(defaultConfig.providers[id]);
+
+    await writeFile(path, `LINGHUN_${prefix}_API_KEY=test-file-key\n`, "utf8");
+    const configured = await loadConfig(project);
+    expect(configured.providers[id]).toEqual({
+      ...defaultConfig.providers[id],
+      apiKey: "test-file-key",
+    });
+    expect(configured.defaultModel).toBe(original.defaultModel);
+    expect(configured.modelRoutes).toEqual(original.modelRoutes);
+
+    await saveModelRoute("executor", `${id}:${configured.providers[id]?.model}`, project);
+    expect(await readFile(getProjectSettingsPath(project), "utf8")).not.toContain("test-file-key");
+    expect((await loadConfig(project)).providers[id]?.apiKey).toBe("test-file-key");
+
+    vi.stubEnv(`LINGHUN_${prefix}_API_KEY`, "test-shell-key");
+    expect((await loadConfig(project)).providers[id]?.apiKey).toBe("test-shell-key");
+  });
+
+  it("keeps the project settings of a preset provider that provider.env does not set", async () => {
+    const home = await mkdtemp(join(tmpdir(), "linghun-home-"));
+    const project = await mkdtemp(join(tmpdir(), "linghun-config-"));
+    vi.stubEnv("LINGHUN_CONFIG_DIR", join(home, ".linghun"));
+    await mkdir(join(home, ".linghun"), { recursive: true });
+    await mkdir(getProjectConfigDir(project), { recursive: true });
+    await writeFile(
+      getProjectSettingsPath(project),
+      JSON.stringify({
+        providers: { scrokroad: { ...defaultConfig.providers.scrokroad, model: "project-model" } },
+      }),
+      "utf8",
+    );
+    const path = getProviderEnvPath(home);
+    await writeFile(path, "LINGHUN_SCROKROAD_API_KEY=test-file-key\n", "utf8");
+    expect((await loadConfig(project)).providers.scrokroad).toMatchObject({
+      apiKey: "test-file-key",
+      model: "project-model",
+    });
+
+    await writeFile(
+      path,
+      "LINGHUN_SCROKROAD_API_KEY=test-file-key\nLINGHUN_SCROKROAD_MODEL=file-model\n",
+      "utf8",
+    );
+    expect((await loadConfig(project)).providers.scrokroad?.model).toBe("file-model");
+  });
+
   it("registers Infer as a first-class OpenAI-compatible provider and resolves its route-suffixed ids", () => {
     const infer = defaultConfig.providers.infer;
 

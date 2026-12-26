@@ -515,6 +515,20 @@ const openAiCompatibleModelPlaceholder = "openai-compatible-model";
 const defaultOpenAiEndpointProfile = normalizeEndpointProfile(
   process.env.LINGHUN_OPENAI_ENDPOINT_PROFILE,
 );
+// Built-in providers that need only a key: `LINGHUN_<PREFIX>_API_KEY`, with optional
+// `_BASE_URL` and `_MODEL`.
+const presetProviderEnvPrefixes = {
+  minimax: "MINIMAX",
+  uberllm: "UBERLLM",
+  requesty: "REQUESTY",
+  atlascloud: "ATLASCLOUD",
+  atlara: "ATLARA",
+  infer: "INFER",
+  bf16: "BF16",
+  straitly: "STRAITLY",
+  trustedrouter: "TRUSTEDROUTER",
+  scrokroad: "SCROKROAD",
+} as const;
 const providerEnvFileName = "provider.env";
 const providerEnvKeys = new Set([
   "LINGHUN_OPENAI_BASE_URL",
@@ -1465,6 +1479,35 @@ function unquoteProviderEnvValue(value: string, path: string, line: number): str
   return value.slice(1, -1);
 }
 
+/**
+ * Settings of the preset providers from the shell or provider.env. Saved project settings
+ * never hold the key, so it has to be read again on every load.
+ */
+function presetProviderOverrides(
+  values: Record<string, string>,
+): Record<string, Partial<ProviderConfig>> {
+  const overrides: Record<string, Partial<ProviderConfig>> = {};
+  for (const [providerId, prefix] of Object.entries(presetProviderEnvPrefixes)) {
+    const read = (name: string) =>
+      process.env[`LINGHUN_${prefix}_${name}`] || values[`LINGHUN_${prefix}_${name}`];
+    const baseUrl = read("BASE_URL");
+    const apiKey = read("API_KEY");
+    const model = read("MODEL");
+    if (baseUrl || apiKey || model) {
+      overrides[providerId] = {
+        ...(baseUrl ? { baseUrl } : {}),
+        ...(apiKey ? { apiKey } : {}),
+        ...(model ? { model } : {}),
+      };
+    }
+  }
+  return overrides;
+}
+
+type ProviderEnvConfig = Partial<LinghunConfig> & {
+  presetProviders: Record<string, Partial<ProviderConfig>>;
+};
+
 function providerEnvToConfig(values: Record<string, string>): Partial<LinghunConfig> {
   const hasCompleteShellOpenAiProvider = Boolean(
     process.env.LINGHUN_OPENAI_BASE_URL &&
@@ -1664,33 +1707,40 @@ function providerEnvToConfig(values: Record<string, string>): Partial<LinghunCon
   };
 }
 
-async function readProviderEnvConfig(home = homedir()): Promise<Partial<LinghunConfig>> {
+async function readProviderEnvConfig(home = homedir()): Promise<ProviderEnvConfig> {
+  const toConfig = (values: Record<string, string>): ProviderEnvConfig => ({
+    ...providerEnvToConfig(values),
+    presetProviders: presetProviderOverrides(values),
+  });
   try {
     const values = await readProviderEnvValues(home);
     lastProviderEnvWarning = undefined;
-    return providerEnvToConfig(values);
+    return toConfig(values);
   } catch (error) {
     if (error instanceof ReasoningLevelUnsupportedError) throw error;
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       lastProviderEnvWarning = undefined;
-      return providerEnvToConfig({});
+      return toConfig({});
     }
     lastProviderEnvWarning = {
       path: getProviderEnvPath(home),
       reason: error instanceof Error ? error.message : String(error),
     };
-    return providerEnvToConfig({});
+    return toConfig({});
   }
 }
 
 function mergeProviderEnvConfig(
   projectSettings: Partial<LinghunConfig>,
-  providerEnv: Partial<LinghunConfig>,
+  { presetProviders, ...providerEnv }: ProviderEnvConfig,
 ): Partial<LinghunConfig> {
   // D.13J Block 1：记录 provider.env 在本次合并中真正覆盖了哪些字段。
   // doctor 据此对用户说明"~/.linghun/provider.env 已合并/覆盖了 modelRoutes/defaultModel/providers"。
   // 仅记录 provider id 列表，不记录任何 apiKey/baseUrl/model 值。
-  const providerEnvProviderIds = providerEnv.providers ? Object.keys(providerEnv.providers) : [];
+  const providerEnvProviderIds = [
+    ...Object.keys(providerEnv.providers ?? {}),
+    ...Object.keys(presetProviders),
+  ];
   const applied =
     Boolean(providerEnv.defaultModel) ||
     Boolean(providerEnv.modelRoutes) ||
@@ -1717,6 +1767,16 @@ function mergeProviderEnvConfig(
     providers: {
       ...projectSettings.providers,
       ...providerEnv.providers,
+      ...Object.fromEntries(
+        Object.entries(presetProviders).map(([providerId, override]) => [
+          providerId,
+          {
+            ...defaultConfig.providers[providerId],
+            ...projectSettings.providers?.[providerId],
+            ...override,
+          } as ProviderConfig,
+        ]),
+      ),
     },
     modelRoutes:
       providerEnv.modelRoutes ??
