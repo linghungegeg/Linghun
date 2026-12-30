@@ -475,6 +475,7 @@ describe("config directories", () => {
     ["straitly", "STRAITLY"],
     ["trustedrouter", "TRUSTEDROUTER"],
     ["scrokroad", "SCROKROAD"],
+    ["nodecode", "NODECODE"],
   ] as const;
 
   it.each(presetProviders)("keeps the %s shell key after a saved model choice", async (id, prefix) => {
@@ -596,6 +597,22 @@ describe("config directories", () => {
       model: "deepseek/deepseek-v4.1-flash-uncensored",
       provider: "bf16",
     });
+  });
+
+  it("registers Nodecode and routes its default model to it", () => {
+    expect(defaultConfig.providers.nodecode).toMatchObject({
+      type: "openai-compatible",
+      baseUrl: "https://api.nodecode.ai/v1",
+      model: "nodecode-cyber-v1",
+      endpointProfile: "chat_completions",
+    });
+    for (const selection of ["nodecode-cyber-v1", "nodecode:nodecode-cyber-v1"]) {
+      expect(resolveModelSelection(selection, defaultConfig.providers)).toMatchObject({
+        model: "nodecode-cyber-v1",
+        provider: "nodecode",
+        legacyAlias: false,
+      });
+    }
   });
 
   it("registers Scrokroad and routes its unprefixed default model to it", () => {

@@ -20,6 +20,7 @@ import {
   inferModels,
   joinBaseUrlAndEndpoint,
   minimaxModels,
+  nodecodeModels,
   normalizeProviderError,
   parseAnthropicMessagesStream,
   parseOpenAiStream,
@@ -560,6 +561,30 @@ describe("Scrokroad models", () => {
         messages,
       }),
     ).toMatchObject({ max_tokens: 8_192 });
+  });
+});
+
+describe("Nodecode model", () => {
+  it("records its limits and sends them in a request", () => {
+    const [cyber] = nodecodeModels;
+    expect(findKnownModel("nodecode-cyber-v1")).toBe(cyber);
+    expect(cyber).toMatchObject({
+      providerId: "nodecode",
+      contextWindow: 1_048_576,
+      maxOutputTokens: 131_072,
+      supportsTools: true,
+      supportsVision: true,
+    });
+    expect(
+      new OpenAiCompatibleProvider({
+        id: "nodecode",
+        type: "openai-compatible",
+        baseUrl: "https://api.nodecode.ai/v1",
+        model: "nodecode-cyber-v1",
+        endpointProfile: "chat_completions",
+        compatibilityProfile: "strict_openai_compatible",
+      }).createChatRequest({ messages: [{ role: "user", content: "hello" }] }),
+    ).toMatchObject({ model: "nodecode-cyber-v1", stream: true, max_tokens: 131_072 });
   });
 });
 

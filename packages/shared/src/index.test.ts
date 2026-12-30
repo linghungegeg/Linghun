@@ -12,6 +12,7 @@ import {
   DEFAULT_MINIMAX_CN_ANTHROPIC_BASE_URL,
   DEFAULT_MINIMAX_CN_BASE_URL,
   DEFAULT_MINIMAX_IMAGE_MODEL,
+  DEFAULT_NODECODE_BASE_URL,
   DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_SCROKROAD_BASE_URL,
   DEFAULT_STRAITLY_BASE_URL,
@@ -25,6 +26,7 @@ import {
   MINIMAX_IMAGE_ENDPOINTS,
   MINIMAX_IMAGE_MODELS,
   MINIMAX_IMAGE_URL_TTL_HOURS,
+  NODECODE_API_MODELS,
   REQUESTY_API_MODELS,
   SCROKROAD_API_MODELS,
   STRAITLY_API_MODELS,
@@ -38,6 +40,7 @@ import {
   isInferApiModel,
   isMiniMaxApiModel,
   isMiniMaxImageModel,
+  isNodecodeApiModel,
   isPathInside,
   isRequestyApiModel,
   isScrokroadApiModel,
@@ -227,6 +230,15 @@ describe("Scrokroad provider constants", () => {
       expect(isScrokroadApiModel(model)).toBe(true);
     }
     expect(isScrokroadApiModel("deepseek/deepseek-v4.1-flash-uncensored")).toBe(false);
+  });
+});
+
+describe("Nodecode provider constants", () => {
+  it("exposes the base URL and recognizes the listed model id", () => {
+    expect(DEFAULT_NODECODE_BASE_URL).toBe("https://api.nodecode.ai/v1");
+    expect(NODECODE_API_MODELS).toEqual(["nodecode-cyber-v1"]);
+    expect(isNodecodeApiModel("nodecode-cyber-v1")).toBe(true);
+    expect(isNodecodeApiModel("nodecode-image-v1")).toBe(false);
   });
 });
 
