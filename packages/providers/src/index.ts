@@ -807,6 +807,22 @@ export const scrokroadModels: ModelInfo[] = [
   },
 ];
 
+// Nodecode limits follow the live list at https://api.nodecode.ai/v1/models.
+// Prices are not pinned here: they follow the same live list.
+export const nodecodeModels: ModelInfo[] = [
+  {
+    id: "nodecode-cyber-v1",
+    displayName: "Cyber v1 (Nodecode)",
+    providerId: "nodecode",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 131_072,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 // Cheaper Inference uses unprefixed model IDs. Scope these limits to the provider
 // so a matching ID on another OpenAI-compatible endpoint keeps its own defaults.
 export const cheaperInferenceModels: ModelInfo[] = [
@@ -973,7 +989,8 @@ export function findKnownModel(modelId: string): ModelInfo | undefined {
     inferModels.find((model) => model.id === normalized) ??
     bf16Models.find((model) => model.id === normalized) ??
     straitlyModels.find((model) => model.id === normalized) ??
-    scrokroadModels.find((model) => model.id === normalized)
+    scrokroadModels.find((model) => model.id === normalized) ??
+    nodecodeModels.find((model) => model.id === normalized)
   );
 }
 

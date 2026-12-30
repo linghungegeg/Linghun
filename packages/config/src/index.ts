@@ -16,6 +16,7 @@ import {
   DEFAULT_DEEPSEEK_BASE_URL,
   DEFAULT_INFER_BASE_URL,
   DEFAULT_MINIMAX_BASE_URL,
+  DEFAULT_NODECODE_BASE_URL,
   DEFAULT_REQUESTY_BASE_URL,
   DEFAULT_SCROKROAD_BASE_URL,
   DEFAULT_STRAITLY_BASE_URL,
@@ -24,6 +25,7 @@ import {
   INFER_API_MODELS,
   type Language,
   MINIMAX_API_MODELS,
+  NODECODE_API_MODELS,
   type PermissionMode,
   REQUESTY_API_MODELS,
   SCROKROAD_API_MODELS,
@@ -528,6 +530,7 @@ const presetProviderEnvPrefixes = {
   straitly: "STRAITLY",
   trustedrouter: "TRUSTEDROUTER",
   scrokroad: "SCROKROAD",
+  nodecode: "NODECODE",
 } as const;
 const providerEnvFileName = "provider.env";
 const providerEnvKeys = new Set([
@@ -572,6 +575,9 @@ const providerEnvKeys = new Set([
   "LINGHUN_SCROKROAD_BASE_URL",
   "LINGHUN_SCROKROAD_API_KEY",
   "LINGHUN_SCROKROAD_MODEL",
+  "LINGHUN_NODECODE_BASE_URL",
+  "LINGHUN_NODECODE_API_KEY",
+  "LINGHUN_NODECODE_MODEL",
   "LINGHUN_GEMINI_BASE_URL",
   "LINGHUN_GEMINI_API_KEY",
   "LINGHUN_GEMINI_MODEL",
@@ -671,6 +677,12 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # LINGHUN_SCROKROAD_BASE_URL=https://api.scrokroad.com/v1
 # LINGHUN_SCROKROAD_API_KEY=
 # LINGHUN_SCROKROAD_MODEL=deepseek-v4.1-flash-uncensored
+
+# Optional Nodecode provider (OpenAI-compatible, uncensored model for coding and security work).
+# Keys: https://nodecode.ai/account/keys Docs: https://nodecode.ai/docs/cyber
+# LINGHUN_NODECODE_BASE_URL=https://api.nodecode.ai/v1
+# LINGHUN_NODECODE_API_KEY=
+# LINGHUN_NODECODE_MODEL=nodecode-cyber-v1
 
 # Optional Gemini native provider (chat-completions SSE + native web search).
 # LINGHUN_GEMINI_BASE_URL=https://api.example.com/v1
@@ -863,6 +875,14 @@ export const defaultConfig: LinghunConfig = {
       baseUrl: process.env.LINGHUN_SCROKROAD_BASE_URL ?? DEFAULT_SCROKROAD_BASE_URL,
       apiKey: process.env.LINGHUN_SCROKROAD_API_KEY,
       model: process.env.LINGHUN_SCROKROAD_MODEL ?? SCROKROAD_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    },
+    nodecode: {
+      type: "openai-compatible",
+      baseUrl: process.env.LINGHUN_NODECODE_BASE_URL ?? DEFAULT_NODECODE_BASE_URL,
+      apiKey: process.env.LINGHUN_NODECODE_API_KEY,
+      model: process.env.LINGHUN_NODECODE_MODEL ?? NODECODE_API_MODELS[0],
       endpointProfile: "chat_completions",
       compatibilityProfile: "strict_openai_compatible",
     },

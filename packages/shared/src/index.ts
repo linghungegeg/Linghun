@@ -213,6 +213,17 @@ export function isScrokroadApiModel(model: string): model is ScrokroadApiModel {
   return (SCROKROAD_API_MODELS as readonly string[]).includes(model);
 }
 
+// Nodecode is an OpenAI-compatible API. Its Cyber v1 is an uncensored model for coding and
+// security work. Docs: https://nodecode.ai/docs/cyber Keys: https://nodecode.ai/account/keys
+export const DEFAULT_NODECODE_BASE_URL = "https://api.nodecode.ai/v1";
+
+export const NODECODE_API_MODELS = ["nodecode-cyber-v1"] as const;
+export type NodecodeApiModel = (typeof NODECODE_API_MODELS)[number];
+
+export function isNodecodeApiModel(model: string): model is NodecodeApiModel {
+  return (NODECODE_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";
