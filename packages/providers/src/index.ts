@@ -823,6 +823,46 @@ export const cheaperInferenceModels: ModelInfo[] = [
   },
 ];
 
+// Context windows follow https://aiapi.network/models, which also lists prices. The ids have no
+// vendor prefix, so these limits are scoped to the provider like the ones above.
+// maxOutputTokens is set below the published limits on purpose: it is sent as max_tokens, and
+// AI API sets the maximum cost of a request aside from the prepaid balance while it runs.
+export const aiApiNetworkModels: ModelInfo[] = [
+  {
+    id: "deepseek-v4.1-flash",
+    displayName: "DeepSeek V4.1 Flash (AI API)",
+    providerId: "aiapi-network",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 32_768,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "glm-5.3-flash",
+    displayName: "GLM 5.3 Flash (AI API)",
+    providerId: "aiapi-network",
+    contextWindow: 1_048_576,
+    maxOutputTokens: 32_768,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+  {
+    id: "gpt-6.1-terra",
+    displayName: "GPT-6.1 Terra (AI API)",
+    providerId: "aiapi-network",
+    contextWindow: 1_050_000,
+    maxOutputTokens: 32_768,
+    supportsTools: true,
+    supportsVision: true,
+    supportsThinking: true,
+    supportsPromptCache: true,
+  },
+];
+
 // TrustedRouter limits follow the live list at https://api.trustedrouter.com/v1/models, with
 // output capped at 128,000 so a default request leaves room for the prompt. Its vendor/model ids
 // are shared with other gateways, so these limits are scoped to the provider as well.
@@ -954,6 +994,9 @@ export const trustedrouterModels: ModelInfo[] = [
 function findProviderModel(config: ProviderConfig, modelId: string): ModelInfo | undefined {
   if (config.id === "trustedrouter") {
     return trustedrouterModels.find((model) => model.id === modelId);
+  }
+  if (config.id === "aiapi-network") {
+    return aiApiNetworkModels.find((model) => model.id === modelId);
   }
   return config.id === "cheaper-inference"
     ? cheaperInferenceModels.find((model) => model.id === modelId)
@@ -2854,6 +2897,7 @@ function shouldAttachChatNativeWebSearch(
     request.toolChoice !== "none" &&
     Boolean(request.tools?.length) &&
     config.type === "openai-compatible" &&
+    config.id !== "aiapi-network" &&
     !directMiniMaxModel(config, request) &&
     contract.endpointProfile === "chat_completions"
   );

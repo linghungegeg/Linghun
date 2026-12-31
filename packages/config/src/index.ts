@@ -4,12 +4,14 @@ import { copyFile, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import {
+  AIAPI_NETWORK_API_MODELS,
   ATLARA_API_MODELS,
   ATLASCLOUD_API_MODELS,
   BF16_API_MODELS,
   CODEBASE_MEMORY_COMMAND,
   CODEBASE_MEMORY_ENV,
   DEEPSEEK_API_MODELS,
+  DEFAULT_AIAPI_NETWORK_BASE_URL,
   DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
   DEFAULT_BF16_BASE_URL,
@@ -554,6 +556,8 @@ const providerEnvKeys = new Set([
   "LINGHUN_ATLASCLOUD_MODEL",
   "LINGHUN_CHEAPER_INFERENCE_API_KEY",
   "LINGHUN_CHEAPER_INFERENCE_MODEL",
+  "LINGHUN_AIAPI_NETWORK_API_KEY",
+  "LINGHUN_AIAPI_NETWORK_MODEL",
   "LINGHUN_ATLARA_BASE_URL",
   "LINGHUN_ATLARA_API_KEY",
   "LINGHUN_ATLARA_MODEL",
@@ -634,6 +638,11 @@ LINGHUN_OPENAI_INCLUDE_USAGE=false
 # Use cheaper-inference:gpt-5.4-mini to select it explicitly. Adding a key keeps existing routes.
 # LINGHUN_CHEAPER_INFERENCE_API_KEY=
 # LINGHUN_CHEAPER_INFERENCE_MODEL=gpt-5.4-mini
+
+# Optional AI API (aiapi.network) provider. Keys: https://aiapi.network/keys Models: https://aiapi.network/models
+# Use aiapi-network:deepseek-v4.1-flash to select it explicitly. Adding a key keeps existing routes.
+# LINGHUN_AIAPI_NETWORK_API_KEY=
+# LINGHUN_AIAPI_NETWORK_MODEL=deepseek-v4.1-flash
 
 # Optional Atlara provider (local-first, OpenAI-compatible: open models plus Claude, GPT and Gemini).
 # Keys: https://cloud.atlara.ai
@@ -1572,6 +1581,22 @@ function providerEnvToConfig(values: Record<string, string>): Partial<LinghunCon
       compatibilityProfile: "strict_openai_compatible",
     };
   }
+  const aiApiNetworkKey = (
+    process.env.LINGHUN_AIAPI_NETWORK_API_KEY ?? values.LINGHUN_AIAPI_NETWORK_API_KEY
+  )?.trim();
+  if (aiApiNetworkKey) {
+    validateProviderApiKey(aiApiNetworkKey);
+    providerConfig["aiapi-network"] = {
+      type: "openai-compatible",
+      baseUrl: DEFAULT_AIAPI_NETWORK_BASE_URL,
+      apiKey: aiApiNetworkKey,
+      model:
+        (process.env.LINGHUN_AIAPI_NETWORK_MODEL ?? values.LINGHUN_AIAPI_NETWORK_MODEL)?.trim() ||
+        AIAPI_NETWORK_API_MODELS[0],
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    };
+  }
   if (
     !hasMainProviderValue &&
     !hasDeepSeekProviderValue &&
@@ -1579,7 +1604,7 @@ function providerEnvToConfig(values: Record<string, string>): Partial<LinghunCon
     !hasGrokProviderValue
   ) {
     // A secondary provider must not replace the user's primary model or routes.
-    return cheaperInferenceKey ? { providers: providerConfig } : {};
+    return Object.keys(providerConfig).length > 0 ? { providers: providerConfig } : {};
   }
   const openAiProvider: Partial<ProviderConfig> = {};
   if (hasMainProviderValue) {

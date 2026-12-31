@@ -12,6 +12,7 @@ import {
   type ModelRequest,
   OpenAiCompatibleProvider,
   type Provider,
+  aiApiNetworkModels,
   atlaraModels,
   atlascloudModels,
   bf16Models,
@@ -589,6 +590,47 @@ describe("Cheaper Inference", () => {
     });
     const other = new OpenAiCompatibleProvider({ ...config, id: "other" });
     expect(other.createChatRequest(request).max_tokens).toBe(16_384);
+  });
+});
+
+describe("AI API", () => {
+  it("uses its model metadata only for its own requests", async () => {
+    const config = {
+      id: "aiapi-network",
+      type: "openai-compatible",
+      baseUrl: "https://api.aiapi.network/v1",
+      model: "deepseek-v4.1-flash",
+      endpointProfile: "chat_completions",
+      compatibilityProfile: "strict_openai_compatible",
+    } as const;
+    const request = { messages: [{ role: "user" as const, content: "hello" }] };
+    for (const known of aiApiNetworkModels) {
+      const provider = new OpenAiCompatibleProvider({ ...config, model: known.id });
+      expect((await provider.listModels())[0]).toMatchObject(known);
+      expect(provider.createChatRequest(request)).toMatchObject({
+        model: known.id,
+        stream: true,
+        max_tokens: 32_768,
+      });
+      expect(findKnownModel(known.id)).toBeUndefined();
+    }
+    const other = new OpenAiCompatibleProvider({ ...config, id: "other" });
+    expect(other.createChatRequest(request).max_tokens).toBe(16_384);
+  });
+
+  it("sends tools without web_search_options, which the API refuses", () => {
+    const provider = new OpenAiCompatibleProvider({
+      id: "aiapi-network",
+      type: "openai-compatible",
+      baseUrl: "https://api.aiapi.network/v1",
+      model: "deepseek-v4.1-flash",
+    });
+    const body = provider.createChatRequest({
+      messages: [{ role: "user", content: "hello" }],
+      tools: [{ name: "Read", description: "Read a file", inputSchema: { type: "object" } }],
+    });
+    expect(body.tools).toHaveLength(1);
+    expect(body).not.toHaveProperty("web_search_options");
   });
 });
 

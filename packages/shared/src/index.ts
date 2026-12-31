@@ -213,6 +213,22 @@ export function isScrokroadApiModel(model: string): model is ScrokroadApiModel {
   return (SCROKROAD_API_MODELS as readonly string[]).includes(model);
 }
 
+// AI API (aiapi.network) is an OpenAI-compatible API for models from several labs. Model ids have
+// no vendor prefix, so the provider is only added once its key is set.
+// Models: https://aiapi.network/models Keys: https://aiapi.network/keys
+export const DEFAULT_AIAPI_NETWORK_BASE_URL = "https://api.aiapi.network/v1";
+
+export const AIAPI_NETWORK_API_MODELS = [
+  "deepseek-v4.1-flash",
+  "glm-5.3-flash",
+  "gpt-6.1-terra",
+] as const;
+export type AiApiNetworkApiModel = (typeof AIAPI_NETWORK_API_MODELS)[number];
+
+export function isAiApiNetworkApiModel(model: string): model is AiApiNetworkApiModel {
+  return (AIAPI_NETWORK_API_MODELS as readonly string[]).includes(model);
+}
+
 export type Language = "zh-CN" | "en-US";
 
 export type PermissionMode = "default" | "auto-review" | "plan" | "full-access";

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  AIAPI_NETWORK_API_MODELS,
   ATLARA_API_MODELS,
   ATLASCLOUD_API_MODELS,
   BF16_API_MODELS,
+  DEFAULT_AIAPI_NETWORK_BASE_URL,
   DEFAULT_ATLARA_BASE_URL,
   DEFAULT_ATLASCLOUD_BASE_URL,
   DEFAULT_BF16_BASE_URL,
@@ -32,6 +34,7 @@ import {
   UBERLLM_API_MODELS,
   canonicalPathForCompare,
   canonicalPathKeyForCompare,
+  isAiApiNetworkApiModel,
   isAtlaraApiModel,
   isAtlasCloudApiModel,
   isBf16ApiModel,
@@ -227,6 +230,17 @@ describe("Scrokroad provider constants", () => {
       expect(isScrokroadApiModel(model)).toBe(true);
     }
     expect(isScrokroadApiModel("deepseek/deepseek-v4.1-flash-uncensored")).toBe(false);
+  });
+});
+
+describe("AI API provider constants", () => {
+  it("exposes the base URL and recognizes only the unprefixed model ids", () => {
+    expect(DEFAULT_AIAPI_NETWORK_BASE_URL).toBe("https://api.aiapi.network/v1");
+    expect(AIAPI_NETWORK_API_MODELS[0]).toBe("deepseek-v4.1-flash");
+    for (const model of AIAPI_NETWORK_API_MODELS) {
+      expect(isAiApiNetworkApiModel(model)).toBe(true);
+    }
+    expect(isAiApiNetworkApiModel("deepseek/deepseek-v4.1-flash")).toBe(false);
   });
 });
 

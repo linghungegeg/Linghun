@@ -464,6 +464,49 @@ describe("config directories", () => {
     });
   });
 
+  it("adds AI API from provider.env without replacing the main route", async () => {
+    const home = await mkdtemp(join(tmpdir(), "linghun-home-"));
+    const project = await mkdtemp(join(tmpdir(), "linghun-config-"));
+    vi.stubEnv("LINGHUN_CONFIG_DIR", join(home, ".linghun"));
+    vi.stubEnv("LINGHUN_AIAPI_NETWORK_API_KEY", undefined);
+    vi.stubEnv("LINGHUN_AIAPI_NETWORK_MODEL", undefined);
+    await mkdir(join(home, ".linghun"), { recursive: true });
+    const path = getProviderEnvPath(home);
+    await writeFile(path, "LINGHUN_AIAPI_NETWORK_API_KEY=\n", "utf8");
+    const original = await loadConfig(project);
+    expect(original.providers["aiapi-network"]).toBeUndefined();
+
+    await writeFile(path, "LINGHUN_AIAPI_NETWORK_API_KEY=test-key\n", "utf8");
+    const configured = await loadConfig(project);
+    expect(configured.providers["aiapi-network"]).toMatchObject({
+      type: "openai-compatible",
+      baseUrl: "https://api.aiapi.network/v1",
+      endpointProfile: "chat_completions",
+      apiKey: "test-key",
+      model: "deepseek-v4.1-flash",
+    });
+    expect(configured.providers["cheaper-inference"]).toBeUndefined();
+    expect(configured.defaultModel).toBe(original.defaultModel);
+    expect(configured.modelRoutes).toEqual(original.modelRoutes);
+
+    await saveModelRoute("executor", "aiapi-network:deepseek-v4.1-flash", project);
+    expect(await readFile(getProjectSettingsPath(project), "utf8")).not.toContain("test-key");
+    const reopened = await loadConfig(project);
+    expect(reopened.providers["aiapi-network"]?.apiKey).toBe("test-key");
+    expect(reopened.modelRoutes.routes.find((route) => route.role === "executor")).toMatchObject({
+      provider: "aiapi-network",
+      primaryModel: "deepseek-v4.1-flash",
+    });
+
+    vi.stubEnv("LINGHUN_AIAPI_NETWORK_API_KEY", "shell-key");
+    vi.stubEnv("LINGHUN_AIAPI_NETWORK_MODEL", "glm-5.3-flash");
+    const { providers } = await loadConfig(project);
+    expect(providers["aiapi-network"]).toMatchObject({
+      apiKey: "shell-key",
+      model: "glm-5.3-flash",
+    });
+  });
+
   const presetProviders = [
     ["minimax", "MINIMAX"],
     ["uberllm", "UBERLLM"],
