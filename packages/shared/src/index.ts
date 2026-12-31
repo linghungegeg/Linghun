@@ -81,8 +81,8 @@ export function resolveMiniMaxImageEndpoint(baseUrl?: string): string {
   return MINIMAX_IMAGE_ENDPOINTS[resolveMiniMaxRegion(baseUrl)];
 }
 
-// MartLLM is a pay-as-you-go gateway with one key for DeepSeek, MiniMax, GLM, Kimi, Qwen,
-// Claude and other models. The same /v1 base URL serves /chat/completions, /responses and
+// MartLLM is a pay-as-you-go gateway with one key for DeepSeek, MiniMax, GLM, Kimi, Qwen
+// and other models. The same /v1 base URL serves /chat/completions, /responses and
 // the Anthropic-compatible /v1/messages, so every endpoint profile works without a second host.
 export const DEFAULT_UBERLLM_BASE_URL = "https://api.martllm.com/v1";
 
